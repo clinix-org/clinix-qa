@@ -88,6 +88,53 @@ test.describe(
       expect(await users.countMatching(data.usuario)).toBe(0);
     });
 
+    test('deve manter só dígitos e no máximo 6 quando o ADMIN digita letras e 7 dígitos na senha', async ({
+      usersPage,
+    }) => {
+      const form = usersPage.createDialog;
+
+      await form.password.pressSequentially('12a4567');
+
+      await expect(form.password).toHaveValue('124567');
+    });
+
+    test('deve alertar e não enviar quando a senha tem 5 dígitos', async ({ users, usersPage }) => {
+      const data = newUser({ senha: '12345' });
+      users.cleanupByEmail(data.usuario);
+      const form = usersPage.createDialog;
+
+      await form.fill({ ...data, confirmacao: data.senha });
+      await form.submit.click();
+
+      expect(
+        await form.password.evaluate((input: HTMLInputElement) => input.validity.patternMismatch),
+        'a tela barra a senha com menos de 6 dígitos',
+      ).toBe(true);
+      await expect(form.dialog).toBeVisible();
+      expect(await users.countMatching(data.usuario)).toBe(0);
+    });
+
+    test(
+      'deve informar o limite e não cadastrar quando o nome tem 256 caracteres',
+      // Mesma causa do Jira SCRUM-44: a tela não mostra nenhuma recusa da API (salvar sem catch).
+      { annotation: { type: 'defect', description: 'Jira SCRUM-44' } },
+      async ({ page, users, usersPage }) => {
+        const data = newUser();
+        users.cleanupByEmail(data.usuario);
+        const form = usersPage.createDialog;
+
+        await form.fill({
+          ...data,
+          nome: `${data.nome} `.padEnd(256, 'x'),
+          confirmacao: data.senha,
+        });
+        await form.submit.click();
+
+        await expect(page.getByText(/255 caracteres/)).toBeVisible();
+        expect(await users.countMatching(data.usuario)).toBe(0);
+      },
+    );
+
     test(
       'deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente',
       // Defeito aberto: o cartão do README mostra a falha como conhecida. Remover ao corrigir.

@@ -47,6 +47,20 @@ export class ClinixApi {
     return this.request.get('/medications/options', { headers: auth(token) });
   }
 
+  updateMedication(token: string | null, id: number, data: unknown) {
+    return this.request.put(`/medications/${id}`, { headers: auth(token), data });
+  }
+
+  /** DELETE cru, para testar a autorização; a limpeza de massa usa `deleteMedication`. */
+  deleteMedicationRequest(token: string | null, id: number) {
+    return this.request.delete(`/medications/${id}`, { headers: auth(token) });
+  }
+
+  /** GET /auth/me com um token qualquer (inclusive adulterado). */
+  me(token: string | null) {
+    return this.request.get('/auth/me', { headers: auth(token) });
+  }
+
   /** Limpeza de massa; usado pela fixture, não é comportamento testado (sem história). */
   async deleteMedication(token: string, id: number): Promise<void> {
     const response = await this.request.delete(`/medications/${id}`, { headers: auth(token) });

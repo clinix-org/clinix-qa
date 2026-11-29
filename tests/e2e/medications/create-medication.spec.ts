@@ -87,6 +87,57 @@ test.describe(
       expect(await medications.countByName(data.medicationName)).toBe(0);
     });
 
+    test('deve aceitar no máximo 200 caracteres quando o nome digitado passa do limite', async ({
+      medicationsPage: form,
+    }) => {
+      await form.name.fill('Q'.repeat(201));
+
+      await expect(form.name).toHaveValue('Q'.repeat(200));
+    });
+
+    const acceptedDosages = [
+      { condition: 'tem 12 dígitos inteiros', dosage: '999999999999' },
+      { condition: 'tem 6 casas decimais', dosage: '1.123456' },
+    ];
+    for (const { condition, dosage } of acceptedDosages) {
+      test(`deve aceitar o valor no campo quando a dosagem ${condition}`, async ({
+        medicationsPage: form,
+      }) => {
+        await form.dosage.fill(dosage);
+
+        expect(await form.dosage.evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(true);
+      });
+    }
+
+    const outOfRangeDosages = [
+      {
+        condition: 'a dosagem tem 13 dígitos inteiros',
+        dosage: 9_999_999_999_999,
+        flag: 'rangeOverflow',
+      },
+      { condition: 'a dosagem tem 7 casas decimais', dosage: 0.0000001, flag: 'stepMismatch' },
+    ] as const;
+    for (const { condition, dosage, flag } of outOfRangeDosages) {
+      test(`deve alertar e não enviar quando ${condition}`, async ({
+        medicationsPage: form,
+        medications,
+      }) => {
+        const data = newMedication({
+          activeIngredient: [{ name: 'Princípio QA', dosage, unitMeasurement: 'mg' }],
+        });
+        medications.cleanupByName(data.medicationName);
+        await form.fill(data);
+
+        await form.submit.click();
+
+        expect(await form.dosage.evaluate((el: HTMLInputElement, f) => el.validity[f], flag)).toBe(
+          true,
+        );
+        await expect(form.dialog).toBeVisible();
+        expect(await medications.countByName(data.medicationName)).toBe(0);
+      });
+    }
+
     test('deve alertar e não enviar quando a dosagem é zero', async ({
       medicationsPage: form,
       medications,

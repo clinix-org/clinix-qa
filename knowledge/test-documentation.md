@@ -18,6 +18,10 @@ Defeitos: Bug no Jira (seção "Jira"). O Qase fica só com casos e execuções.
 - **Acesso:** API REST v3 com o token do responsável (nome `clinix-qa-claude`, **expira em 2027-11-28**), guardado no chaveiro do sistema: `secret-tool lookup service jira-clinix account site|email|token`. Nunca em arquivo, log, diff ou saída. Erro 401 em todas as chamadas perto dessa data = token expirado: avisar o responsável para criar outro e regravar só o `token`.
 - **Técnica (verificado em 2026-11-28):** projeto `SCRUM` (team-managed), Bug = tipo `10007`; descrição em ADF; o vínculo vai na criação em `update.issuelinks` com `outwardIssue` = história (o card "blocks" a história); anexo por `POST /issue/{key}/attachments` com `X-Atlassian-Token: no-check`. Duplicado: JQL `project = SCRUM AND issuetype = Bug AND text ~ "<termo>"`.
 - O endereço do site do Jira não entra no repositório público.
+- **Proteção (decisão do responsável em 2026-11-28):** o agente **nunca exclui** card e **nunca altera** o que já existe no Jira (texto, campos, status, sprint, vínculos, comentários de outros) sem OK explícito para aquela ação. Ler é livre.
+- Antes de pedir o OK de uma alteração, avisar o que pode se perder ou atrapalhar PO e DEV: história em sprint ativa (quadro rodando), card em andamento, critério de aceite que muda o resultado esperado dos testes. Guardar o texto anterior em `/mnt/NAS/qa/clinix/jira-backup/AAAA-MM-DD/` (fora do repositório) antes de alterar.
+- **Bug curto:** o início do card responde em poucas linhas o que o DEV precisa (onde, o que acontece, o que deveria acontecer, como reproduzir). Detalhes, causa provável e evidências ficam depois, numa seção "Detalhes". Meta: metade do tamanho do SCRUM-43.
+- Quadro "SCRUM board" (lido em 2026-11-28): colunas To Do, In Progress, Em teste, Revisão (status "Em revisão") e Done. Card criado fica em "Tarefas pendentes", fora de sprint (backlog). Mover de coluna ou colocar numa sprint é alteração: só com OK.
 
 ## k6 scripts
 O catálogo lê o cabeçalho de cada script em `performance/` (pastas `lib/` são ignoradas). Um `// case:` por caso, no mesmo padrão "deve X quando Y":

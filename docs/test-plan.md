@@ -18,7 +18,7 @@
 **Suspensão:** ambiente instável ou defeito que impede o fluxo principal.
 **Saída:** checklist executado, nenhum teste `@critical` falhando, nenhum defeito Alto aberto, riscos restantes declarados.
 **Casos:** `test-catalog.md` (gerado do código, por tipo) e `features/`. **Gestão:** Qase, espelho do repositório.
-**Defeitos:** Qase, citando a história do Jira. **Histórico:** `test-runs/`. **Aprovação:** responsável pelo QA.
+**Defeitos:** Bug no Jira, vinculado à história e ao épico, criado pelo agente após o OK do responsável (desde 2026-11-28; o Qase fica só com casos e execuções). **Histórico:** `test-runs/`. **Aprovação:** responsável pelo QA.
 
 ## Estratégia de trabalho
 - Uma história por vez: critérios → checklist → API → UI → execução → veredito.

@@ -30,7 +30,10 @@ Idioma: conteúdo e respostas em português do Brasil. Nomes de arquivos, pastas
 | Planejar e implementar teste de risco Alto | Livre, com o plano no checklist; parar e aguardar OK se houver conflito entre história e código, critério ambíguo, dado real ou mudança fora do clinix-qa |
 | Nota factual em `knowledge/` (comportamento observado de ferramenta ou ambiente) | Livre, listada no relatório |
 | Alterar `CLAUDE.md`, `.claude/`, regras de decisão de `knowledge/` ou CI | Aguardar OK |
-| Defeito novo ou exclusão no Qase | Aguardar OK |
+| Bug no Jira: só depois de o responsável confirmar que é bug; um OK por card (`knowledge/test-documentation.md`) | Aguardar OK |
+| Exclusão no Qase | Aguardar OK |
+| Jira: excluir qualquer card ou alterar conteúdo, status, sprint ou vínculo de card, história ou épico já existente (inclusive bug criado pelo agente) | Aguardar OK; antes, avisar o impacto, principalmente se a história está numa sprint ativa |
+| Jira: ler histórias, épicos, quadro e sprints | Livre |
 | Ações com OK das regras 1, 3 e 8 | Aguardar OK |
 | Editar `src/` de backend/frontend | Proibido |
 | Infraestrutura de backend/frontend (exceção da regra 2) | Aguardar OK a cada alteração |

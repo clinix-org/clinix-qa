@@ -98,7 +98,7 @@ test.describe(
     test(
       'deve recusar com conta inativa e sem token quando o usuário está inativo',
       // Defeito aberto: o cartão do README mostra a falha como conhecida. Remover ao corrigir.
-      { annotation: { type: 'defect', description: 'Qase CLINIX-1' } },
+      { annotation: { type: 'defect', description: 'Jira SCRUM-43' } },
       async ({ api }) => {
         const inactive = getUser('inactive');
 

@@ -59,6 +59,12 @@ O agente nunca marca a caixa de revisão humana nem declara que houve revisão.
 - [ ] `git status` e diff staged lidos por completo
 - [ ] Nenhum `.env`, token, relatório, trace ou PDF da ISO
 - [ ] Somente arquivos da tarefa (nunca `git add .`)
+- [ ] Os mesmos passos do job `check` da CI (`.github/workflows/quality.yml`), na ordem:
+  1. `npm run check` (lint, formatação e typecheck);
+  2. se a mudança tocou `tests/` ou `src/`: `npm run docs:catalog` e o `docs/test-catalog.md` gerado entra no mesmo commit;
+  3. `npm run docs:check` deve responder "em dia".
+
+  O `npm run check` **não** confere o catálogo. O catálogo guarda o número da linha de cada teste, então até um `import` novo o desatualiza; com ele desatualizado, o job `check` falha e o GitHub bloqueia o merge (PR #29, 2026-11-29).
 
 Proteção local: o hook `.git/hooks/pre-commit` (fora do versionamento, instalado em cada clone) recusa commit em `develop`, `main` e `results`.
 

@@ -8,7 +8,7 @@
 | #   | O que foi feito                                 | Observado                                                                                                                               | Avaliação                                             |
 | --- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | 1   | Duplo clique em "Cadastrar"                     | 1 envio, 1 cadastro                                                                                                                     | OK                                                    |
-| 2   | Digitar `500,5` na dosagem                      | A vírgula é descartada: o campo fica `5005`, válido; o cadastro grava **5005 mg** sem aviso (Chromium pt-BR e en-US)                    | **Achado alto** — aguarda confirmação do responsável  |
+| 2   | Digitar `500,5` na dosagem                      | A vírgula é descartada: o campo fica `5005`, válido; o cadastro grava **5005 mg** sem aviso (Chromium pt-BR e en-US)                    | **Achado alto** — confirmado: Jira SCRUM-48  |
 | 3   | Dosagem `999999999999.999999` (máximo do campo) | Recusa com "Esta dosagem perderia precisão ao ser enviada. Informe um valor com menos dígitos."                                         | OK (protegido por teste unitário do frontend)         |
 | 4   | Nome com 200 caracteres sem espaço              | Cadastra; na lista o texto passa da borda da tabela                                                                                     | Baixo (nome real tem espaços)                         |
 | 5   | Mesmo nome com caixa e espaços diferentes       | "Medicamento já cadastrado.", nada gravado                                                                                              | OK (regra do código; dúvida 3 com o PO)               |
@@ -19,7 +19,7 @@
 | 10  | Remover a sessão com o modal aberto e cadastrar | Vai para /login, nada gravado, dados perdidos                                                                                           | Esperado                                              |
 | 11  | Foco ao abrir o modal                           | No campo "Nome do medicamento"                                                                                                          | OK                                                    |
 | 12  | Largura de celular (390px)                      | Página com rolagem horizontal; a tabela não cabe                                                                                        | Baixo (responsividade)                                |
-| —   | Coluna "Categoria" da lista                     | Mostra **"Administrador"** em todos os medicamentos (API devolve "Analgésico"); o componente da pílula foi feito para perfil de usuário | **Achado médio** — aguarda confirmação do responsável |
+| —   | Coluna "Categoria" da lista                     | Mostra **"Administrador"** em todos os medicamentos (API devolve "Analgésico"); o componente da pílula foi feito para perfil de usuário | **Achado médio** — confirmado: Jira SCRUM-49 |
 
-**Achados para decisão:** 2 (vírgula vira dosagem 10× maior) e categoria "Administrador" na lista. Cada um, se confirmado, vira bug no Jira e teste de regressão no nível mais baixo.
+**Achados:** confirmados pelo responsável em 2026-11-29 e registrados como Jira SCRUM-48 (vírgula) e SCRUM-49 (categoria), cada um com teste de UI marcado.
 **Não explorado:** duas abas cadastrando o mesmo item, teclado e leitor de tela no modal, zoom 200%, Firefox e WebKit.

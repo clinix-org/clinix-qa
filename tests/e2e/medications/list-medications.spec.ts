@@ -1,5 +1,6 @@
+import type { Page, Route } from '@playwright/test';
 import { test, expect } from '../../../src/fixtures/test.ts';
-import { medicationsNamed, newPrefix } from '../../../src/data/medications.ts';
+import { medicationsNamed, newMedication, newPrefix } from '../../../src/data/medications.ts';
 
 const story = { type: 'story', description: 'SCRUM-33' };
 
@@ -175,5 +176,103 @@ test.describe(
       await expect(screen.listError).toHaveText(message);
       await expect(screen.table).toHaveAttribute('data-state', 'error');
     });
+  },
+);
+
+/**
+ * Listagem controlada para a RNI06: 25 medicamentos em 3 páginas, independente do banco.
+ * Só o GET da lista é simulado; o cadastro (POST) e as opções seguem reais.
+ */
+async function fakeListWithThreePages(page: Page, requested: URLSearchParams[]) {
+  await page.route(
+    (url) => url.pathname.endsWith('/medications'),
+    (route) => {
+      const isList = route.request().method() === 'GET';
+      return isList ? fulfillPage(route, requested) : route.continue();
+    },
+  );
+}
+
+function fulfillPage(route: Route, requested: URLSearchParams[]) {
+  const params = new URL(route.request().url()).searchParams;
+  requested.push(params);
+  const pageNumber = Number(params.get('pageNumber') ?? 0);
+  const pageSize = Number(params.get('pageSize') ?? 10);
+  const item = {
+    id: 900_000 + pageNumber,
+    medicationName: `QA Página simulada ${pageNumber + 1}`,
+    activeIngredient: [{ name: 'Princípio QA', dosage: 1, unitMeasurement: 'mg' }],
+    category: 'ANALGESIC',
+    presentationFormat: 'TABLET',
+    manufacturer: 'Fabricante QA',
+    quantity: 0,
+    status: 'UNAVAILABLE',
+    createdAt: '2026-11-29T00:00:00Z',
+    createdBy: 'qa',
+  };
+  return route.fulfill({
+    json: {
+      content: [item],
+      pageNumber,
+      pageSize,
+      totalElements: 25,
+      totalPages: 3,
+      lastPage: pageNumber >= 2,
+    },
+  });
+}
+
+test.describe(
+  'Paginação de medicamentos › após o cadastro',
+  { tag: ['@ui', '@regression'], annotation: story },
+  () => {
+    test('deve limpar a busca e abrir a última página quando o cadastro é concluído', async ({
+      page,
+      signInAs,
+      medicationsPage: screen,
+      medications,
+    }) => {
+      const requested: URLSearchParams[] = [];
+      await fakeListWithThreePages(page, requested);
+      await signInAs('admin');
+      await screen.open();
+      await screen.search.fill('QA termo anterior');
+      const data = newMedication();
+      medications.cleanupByName(data.medicationName);
+      await screen.createButton.click();
+      await screen.fill(data);
+
+      await screen.submit.click();
+
+      await expect(screen.successMessage).toBeVisible();
+      await expect(screen.search, 'RNI06: a busca é limpa').toHaveValue('');
+      await expect(screen.numberButton(3), 'RNI06: abre a última página').toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      await expect(screen.rowNames).toHaveText(['QA Página simulada 3']);
+      expect(requested.at(-1)?.get('pageNumber')).toBe('2');
+    });
+  },
+);
+
+test.describe(
+  'Lista de medicamentos › colunas',
+  { tag: ['@ui', '@regression'], annotation: { type: 'story', description: 'SCRUM-24' } },
+  () => {
+    test(
+      'deve exibir a categoria cadastrada quando o medicamento aparece na lista',
+      // Defeito aberto: o cartão do README mostra a falha como conhecida. Remover ao corrigir.
+      { annotation: { type: 'defect', description: 'Jira SCRUM-49' } },
+      async ({ signInAs, medicationsPage: screen, medications }) => {
+        const data = newMedication({ category: 'ANALGESIC' });
+        await medications.seed([data]);
+        await signInAs('user');
+
+        await screen.openFiltered(data.medicationName);
+
+        await expect(screen.categoryOf(data.medicationName)).toHaveText('Analgésico');
+      },
+    );
   },
 );

@@ -15,6 +15,8 @@ Risco: Alto | Base: critérios da SCRUM-1 (texto do Jira relido em 2026-11-28) e
 | [x] | Deve recusar com a mesma mensagem quando: a senha está incorreta; o e-mail não está cadastrado | Partição | API (2) | regression/noturno |
 | [x] | Deve recusar o acesso quando a senha tem 5 ou 7 dígitos | Limite | API (2) | regression/noturno |
 | [x] | Deve recusar o acesso quando a senha tem 6 caracteres com letra | Partição | API | regression/noturno |
+| [ ] | Deve autenticar quando o usuário digita o e-mail com as maiúsculas usadas no cadastro | Partição | API | regression/noturno — **falha** (Jira SCRUM-46) |
+| [x] | Deve recusar com 401 o token adulterado quando: a assinatura foi alterada; o conteúdo foi trocado para outro usuário; o algoritmo foi trocado para none | Error guessing (segurança) | API (3) | regression/noturno |
 | [x] | Deve indicar o campo obrigatório quando falta o e-mail ou a senha | Partição | API (2) | regression/noturno |
 | [ ] | Deve recusar com conta inativa e sem token quando o usuário está inativo | Estados | API | regression/noturno — **falha** (Jira SCRUM-43) |
 

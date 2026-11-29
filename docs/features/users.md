@@ -23,6 +23,9 @@ Decisões do responsável (2026-11-27), que substituem o texto das histórias at
 | [x] | Deve exibir sucesso e mostrar o usuário na lista quando o ADMIN preenche dados válidos | Partição | UI | smoke/PR |
 | [x] | Deve alertar e não enviar quando um campo obrigatório está vazio | Partição | UI | regression/noturno |
 | [x] | Deve exibir "As senhas precisam ser iguais." e não enviar quando a confirmação é diferente | Partição | UI | regression/noturno |
+| [x] | Deve manter só dígitos e no máximo 6 quando o ADMIN digita letras e 7 dígitos na senha | Limite (máximo) | UI | regression/noturno |
+| [x] | Deve alertar e não enviar quando a senha tem 5 dígitos | Limite (mínimo) | UI | regression/noturno |
+| [ ] | Deve informar o limite e não cadastrar quando o nome tem 256 caracteres | Limite (máximo) | UI | regression/noturno — **falha**: a tela não mostra recusas da API (mesma causa do Jira SCRUM-44) |
 | [ ] | Deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente | Tabela de decisão | UI | regression/noturno — **falha**: bloqueia, mas não mostra mensagem (Jira SCRUM-44, migrado do Qase CLINIX-7 em 2026-11-28) |
 
 ## SCRUM-14 — Listar os usuários (Dashboard)
@@ -47,6 +50,10 @@ Decisões do responsável (2026-11-27), que substituem o texto das histórias at
 | [x] | Deve recusar com 401 o token já emitido quando o ADMIN torna o usuário inativo | Transição de estado | API | regression/noturno |
 | [x] | Deve recusar sem alterar quando o ADMIN tenta: tornar a si mesmo inativo; excluir a si mesmo | Tabela de decisão | API (2) | regression/noturno |
 | [x] | Deve recusar sem alterar quando o USER tenta (403) ou não há token (401): editar; excluir | Estados | API (4) | regression/noturno |
+| [x] | Deve recusar sem alterar quando o ADMIN tenta tirar o próprio perfil de administrador | Tabela de decisão | API | regression/noturno |
+| [x] | Deve recusar sem alterar quando a edição usa: e-mail fora do domínio; nome só com espaços; nome com 256 caracteres; senha com 5 dígitos | Partição e limite | API (4) | regression/noturno |
+| [x] | Deve gravar quando o nome editado tem o máximo de 255 caracteres | Limite (máximo) | API | regression/noturno |
+| [ ] | Deve manter o usuário ativo quando a edição não envia o campo ativo | Partição | API | regression/noturno — **falha** (Jira SCRUM-47) |
 | [x] | Deve remover o registro quando o ADMIN exclui um usuário | Transição de estado | API | regression/noturno |
 | [x] | Deve registrar a ação com data, hora e o ADMIN responsável quando o ADMIN: edita um usuário; exclui um usuário | Partição | API + banco (2) | regression/noturno (só PostgreSQL) |
 | [x] | Deve mostrar somente o usuário correspondente quando o ADMIN pesquisa por parte do e-mail | Partição | UI | regression/noturno |
@@ -65,6 +72,7 @@ Prova de falha (2026-11-27), em cópias temporárias do produto:
 - O teste "acesso negado em /usuarios" continuou passando com o bloqueio da tela removido, porque a API devolve 403 e a tela redireciona para "Acesso negado". O colaborador continua barrado, mas só pela API; a proteção da tela não fica provada sozinha.
 Log do sistema (`system_logs`): sem tela nem API para lê-lo; por decisão do responsável (2026-11-27, opção A), o teste lê a tabela com `SELECT` via `docker exec` no container `clinix-saude-postgres`, sem dependência nova nem senha no QA. Só roda com a API no PostgreSQL do container (opção 2 do backend): em H2 a pré-condição reprova com mensagem clara. Na CI roda na regressão noturna (PostgreSQL); o smoke em H2 não o inclui. O texto do registro (`details`) não é verificado, porque o conteúdo com e-mail está em avaliação de LGPD com o PO. Ficam fora: cores de "Ativo"/"Inativo" (checagem visual manual), filtros de acesso/status e paginação da tela (sem critério), troca de senha na edição (sem critério) e carga (k6, só a pedido).
 Defeito: Jira SCRUM-47 (2026-11-28): editar pela API sem o campo `ativo` deixa o usuário Inativo (a tela sempre envia o campo). Sem teste automatizado ainda; o esperado (manter o status ou 400) depende do DEV/PO.
+Prova de falha (2026-11-28, cópias temporárias): sem a regra do próprio perfil e sem as validações da edição, reprovaram exatamente esses 5 testes; com o limite do nome em 254, reprovou o de 255; com login normalizando o e-mail e `ativo` mantido quando ausente, os testes do SCRUM-46 e do SCRUM-47 passaram (vão ficar verdes quando corrigidos). Frontend sem o filtro de dígitos, `maxLength` e `pattern` reprovou os 2 testes de senha da tela. Token adulterado: sem prova por adulteração (exigiria desligar a validação do JWT).
 Exploratório: a fazer. Pontos: busca com `%` e `_` (hoje `_` traz todos), digitação rápida na busca (uma requisição por tecla, sem cancelar a anterior), ADMIN editando o próprio e-mail (o token pode deixar de valer), excluir outro ADMIN, nome com 255+ caracteres, duplo clique em "Criar novo usuário", teclado e foco nos modais.
 Observações (baixa severidade):
 - O 401 e o 403 de `/users` não trazem `requestId` (vêm do filtro de segurança; o 403 de medicamentos traz).

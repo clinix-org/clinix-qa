@@ -172,3 +172,119 @@ test.describe(
     }
   },
 );
+
+test.describe(
+  'Gestão de usuários › perfil do próprio ADMIN',
+  { tag: ['@api', '@regression', '@critical', '@security'], annotation: story },
+  () => {
+    // Regra do código (a incluir na SCRUM-16): o ADMIN não pode tirar o próprio perfil ADMIN.
+    test('deve recusar sem alterar quando o ADMIN tenta tirar o próprio perfil de administrador', async ({
+      api,
+      users,
+    }) => {
+      // ADMIN temporário: uma falha aqui nunca rebaixa o ADMIN do ambiente.
+      const data = newUser({ role: 'ADMIN' });
+      const self = await users.seed(data);
+      const selfToken = await api.getToken(data.usuario, data.senha);
+
+      const response = await api.updateUser(selfToken, self.id, edit(self, { role: 'USER' }));
+
+      expect(response.status()).toBe(400);
+      const error = apiErrorSchema.parse(await response.json());
+      expect(error.code).toBe('BAD_REQUEST');
+      expect(error.message).toMatch(/pr[óo]prio usu[áa]rio/i);
+      const reread = userSchema.parse(
+        await (await api.getUserById(users.adminToken, self.id)).json(),
+      );
+      expect(reread.role).toBe('ADMIN');
+    });
+  },
+);
+
+test.describe(
+  'Gestão de usuários › validações da edição',
+  { tag: ['@api', '@regression'], annotation: story },
+  () => {
+    const invalidEdits = [
+      {
+        condition: 'o e-mail não pertence ao domínio @clinix.com',
+        change: (u: UserRecord) => ({ usuario: u.usuario.replace('@clinix.com', '@exemplo.com') }),
+        fields: { usuario: 'O e-mail deve pertencer ao domínio @clinix.com.' },
+      },
+      {
+        condition: 'o nome tem só espaços',
+        change: () => ({ nome: '   ' }),
+        fields: { nome: 'O nome é obrigatório.' },
+      },
+      {
+        condition: 'o nome tem 256 caracteres',
+        change: (u: UserRecord) => ({ nome: `${u.nome} `.padEnd(256, 'x') }),
+        fields: { nome: 'O nome deve ter no máximo 255 caracteres.' },
+      },
+      {
+        condition: 'a nova senha tem 5 dígitos',
+        change: () => ({ senha: '12345' }),
+        fields: { senha: 'A senha deve conter exatamente 6 dígitos numéricos.' },
+      },
+    ];
+    for (const { condition, change, fields } of invalidEdits) {
+      test(`deve recusar sem alterar quando ${condition}`, async ({ api, users }) => {
+        const target = await users.seed(newUser());
+
+        const response = await api.updateUser(users.adminToken, target.id, {
+          ...edit(target),
+          ...change(target),
+        });
+
+        expect(response.status()).toBe(400);
+        const error = apiErrorSchema.parse(await response.json());
+        expect(error.code).toBe('VALIDATION_ERROR');
+        expect(error.fields).toEqual(fields);
+        const reread = userSchema.parse(
+          await (await api.getUserById(users.adminToken, target.id)).json(),
+        );
+        expect(reread).toMatchObject({ nome: target.nome, usuario: target.usuario });
+      });
+    }
+
+    test('deve gravar quando o nome editado tem o máximo de 255 caracteres', async ({
+      api,
+      users,
+    }) => {
+      const target = await users.seed(newUser());
+      const nome = `${target.nome} `.padEnd(255, 'x');
+
+      const response = await api.updateUser(users.adminToken, target.id, edit(target, { nome }));
+
+      expect(response.status()).toBe(200);
+      const reread = userSchema.parse(
+        await (await api.getUserById(users.adminToken, target.id)).json(),
+      );
+      expect(reread.nome).toBe(nome);
+    });
+
+    test(
+      'deve manter o usuário ativo quando a edição não envia o campo ativo',
+      // Defeito aberto: o cartão do README mostra a falha como conhecida. Remover ao corrigir.
+      // O esperado (manter o status ou recusar com 400) ainda será definido pelo DEV/PO; o
+      // oráculo deste teste é o estado: o usuário não pode perder o acesso sem pedido.
+      { annotation: { type: 'defect', description: 'Jira SCRUM-47' } },
+      async ({ api, users }) => {
+        const target = await users.seed(newUser());
+        const withoutStatus = {
+          nome: `${target.nome} Editado`,
+          usuario: target.usuario,
+          role: target.role,
+        };
+
+        const response = await api.updateUser(users.adminToken, target.id, withoutStatus);
+
+        expect(response.status(), 'sem erro interno').toBeLessThan(500);
+        const reread = userSchema.parse(
+          await (await api.getUserById(users.adminToken, target.id)).json(),
+        );
+        expect(reread.ativo, 'o status não muda sem ser enviado').toBe(true);
+      },
+    );
+  },
+);

@@ -21,14 +21,21 @@ Plano aprovado pelo responsável em 2026-11-26 (API e UI). Testado contra backen
 | [x] | Deve apresentar os campos obrigatórios e as listas de opções quando o formulário abre | Partição | UI | regression/noturno |
 | [x] | Deve alertar e não enviar quando há campo obrigatório vazio | Partição | UI | regression/noturno |
 | [x] | Deve alertar e não enviar quando a dosagem é zero | Limite | UI | regression/noturno |
+| [x] | Deve aceitar no máximo 200 caracteres quando o nome digitado passa do limite | Limite (máximo) | UI | regression/noturno |
+| [x] | Deve aceitar o valor no campo quando a dosagem tem: 12 dígitos inteiros; 6 casas decimais | Limite (máximo) | UI (2) | regression/noturno |
+| [x] | Deve alertar e não enviar quando a dosagem tem: 13 dígitos inteiros; 7 casas decimais | Limite (máximo) | UI (2) | regression/noturno |
+| [x] | Deve recusar sem alterar quando o USER (403) ou sem token (401) tenta editar um medicamento (SCRUM-23 RN01) | Estados | API (2) | regression/noturno |
+| [x] | Deve recusar sem excluir quando o USER (403) ou sem token (401) tenta excluir um medicamento (SCRUM-25) | Estados | API (2) | regression/noturno |
 | [x] | Deve exibir sucesso e mostrar o medicamento na lista quando todos os campos são válidos | Partição | UI | smoke/PR |
 | [x] | Deve exibir "Medicamento já cadastrado." quando o medicamento já existe | Tabela de decisão | UI | regression/noturno |
 
 Massa: nome único por teste (`QA Medicamento <8 hex>`); a fixture `medications` remove por `DELETE /medications/{id}` tudo o que o teste criou, pela API ou pela tela, mesmo em falha. Na UI, a sessão vem da API (token no localStorage), sem login pela tela. Nenhum dado real.
 Prova de falha (2026-11-26): backend adulterado em cópia temporária (sem `@PreAuthorize`, dosagem 0 aceita, duplicidade desligada, responsável fixo, fabricante opcional): cada adulteração reprovou exatamente o teste correspondente; os demais 17 passaram. UI: frontend adulterado em cópia temporária (botão para todos, lista sem obrigatoriedade, fabricante opcional, dosagem 0 aceita, texto de sucesso trocado, aviso de duplicidade desligado): 6 de 6 reprovados pelo motivo certo; o teste do botão para ADMIN, não adulterado, passou.
 Fora do escopo: edição e exclusão (existem na API, sem história; o DELETE só é usado para limpar massa); estoque; filtro; carga (k6, depois).
-Exploratório: a fazer — vários princípios ativos (até 30), dosagem com vírgula e 6 casas, nome com acento/caixa/espaços, duplo clique em Cadastrar, teclado, nome longo no toast.
+Exploratório: feito em 2026-11-28 (link acima); restam: vários princípios ativos (até 30), dosagem com vírgula e 6 casas, nome com acento/caixa/espaços, duplo clique em Cadastrar, teclado, nome longo no toast.
 Limites máximos (2026-11-28): oráculo é o código (`@Size`, `@Digits` e colunas do banco), a confirmar na história. Prova de falha em cópias temporárias do backend no PostgreSQL local: limites +1 e lista vazia aceita reprovaram exatamente os 5 testes de recusa daqui e o do nome do usuário; limites −1 reprovaram exatamente os 3 de aceite daqui e o do nome do usuário.
+Prova de falha (2026-11-28, cópias temporárias): backend sem `@PreAuthorize` em editar/excluir reprovou os 2 testes do USER (os de sem token seguem barrados pelo filtro de segurança); frontend sem `maxLength`, com máximo e casas maiores reprovou nome 200, 13 dígitos e 7 casas; com máximo de 11 dígitos e 5 casas reprovou os 2 de aceite. A dosagem de 6 casas usa 1.123456, porque o navegador conta o passo a partir do mínimo (0.000001 sempre seria válido).
+Exploratório (2026-11-28): ver `../exploratory/2026-11-28-medications.md`.
 Observações (baixa severidade, fora dos critérios):
 - O 401 sem token não traz `requestId`, e o texto diz "Sessão expirada ou inválido." (concordância). Já existia antes da SCRUM-21.
 - `createdAt` do POST tem nanossegundos; o valor persistido no PostgreSQL tem microssegundos. O instante coincide em milissegundos.

@@ -5,10 +5,10 @@
 
 | Tipo | Casos | Smoke (PR) | Críticos |
 |---|---|---|---|
-| API | 97 | 10 | 38 |
-| Interface web (UI) | 48 | 8 | 18 |
+| API | 112 | 10 | 47 |
+| Interface web (UI) | 56 | 8 | 18 |
 | Desempenho (k6) | 0 | 0 | 0 |
-| **Total** | **145** | **18** | **56** |
+| **Total** | **168** | **18** | **65** |
 
 ## API
 
@@ -69,6 +69,20 @@
 | acesso administrativo | deve recusar sem cadastrar quando o USER tenta cadastrar | regressão | sim | [create-user.spec.ts:242](../tests/api/users/create-user.spec.ts#L242) |
 | acesso administrativo | deve recusar sem cadastrar quando não há token | regressão | sim | [create-user.spec.ts:254](../tests/api/users/create-user.spec.ts#L254) |
 
+### Edição de medicamentos — SCRUM-23
+
+| Grupo | Caso | Suíte | Crítico | Código |
+|---|---|---|---|---|
+| acesso administrativo | deve recusar a edição com 403 sem alterar quando quem pede é o USER | regressão | sim | [manage-medication-access.spec.ts:27](../tests/api/medications/manage-medication-access.spec.ts#L27) |
+| acesso administrativo | deve recusar a edição com 401 sem alterar quando não há token | regressão | sim | [manage-medication-access.spec.ts:27](../tests/api/medications/manage-medication-access.spec.ts#L27) |
+
+### Exclusão de medicamentos — SCRUM-25
+
+| Grupo | Caso | Suíte | Crítico | Código |
+|---|---|---|---|---|
+| acesso administrativo | deve recusar a exclusão com 403 sem excluir quando quem pede é o USER | regressão | sim | [manage-medication-access.spec.ts:59](../tests/api/medications/manage-medication-access.spec.ts#L59) |
+| acesso administrativo | deve recusar a exclusão com 401 sem excluir quando não há token | regressão | sim | [manage-medication-access.spec.ts:59](../tests/api/medications/manage-medication-access.spec.ts#L59) |
+
 ### Gestão de usuários — SCRUM-14
 
 | Grupo | Caso | Suíte | Crítico | Código |
@@ -97,6 +111,13 @@
 | usuário inativo | deve recusar sem alterar quando o ADMIN tenta tornar a si mesmo inativo | regressão | sim | [update-user.spec.ts:113](../tests/api/users/update-user.spec.ts#L113) |
 | acesso à edição | deve recusar com 403 sem alterar quando o USER tenta editar | regressão | sim | [update-user.spec.ts:155](../tests/api/users/update-user.spec.ts#L155) |
 | acesso à edição | deve recusar com 401 sem alterar quando não há token | regressão | sim | [update-user.spec.ts:155](../tests/api/users/update-user.spec.ts#L155) |
+| perfil do próprio ADMIN | deve recusar sem alterar quando o ADMIN tenta tirar o próprio perfil de administrador | regressão | sim | [update-user.spec.ts:181](../tests/api/users/update-user.spec.ts#L181) |
+| validações da edição | deve recusar sem alterar quando o e-mail não pertence ao domínio @clinix.com | regressão |  | [update-user.spec.ts:231](../tests/api/users/update-user.spec.ts#L231) |
+| validações da edição | deve recusar sem alterar quando o nome tem só espaços | regressão |  | [update-user.spec.ts:231](../tests/api/users/update-user.spec.ts#L231) |
+| validações da edição | deve recusar sem alterar quando o nome tem 256 caracteres | regressão |  | [update-user.spec.ts:231](../tests/api/users/update-user.spec.ts#L231) |
+| validações da edição | deve recusar sem alterar quando a nova senha tem 5 dígitos | regressão |  | [update-user.spec.ts:231](../tests/api/users/update-user.spec.ts#L231) |
+| validações da edição | deve gravar quando o nome editado tem o máximo de 255 caracteres | regressão |  | [update-user.spec.ts:250](../tests/api/users/update-user.spec.ts#L250) |
+| validações da edição | deve manter o usuário ativo quando a edição não envia o campo ativo | regressão |  | [update-user.spec.ts:266](../tests/api/users/update-user.spec.ts#L266) |
 | log do sistema | deve registrar a ação com data, hora e o ADMIN responsável quando o ADMIN edita um usuário | regressão | sim | [user-audit-log.spec.ts:44](../tests/api/users/user-audit-log.spec.ts#L44) |
 | log do sistema | deve registrar a ação com data, hora e o ADMIN responsável quando o ADMIN exclui um usuário | regressão | sim | [user-audit-log.spec.ts:44](../tests/api/users/user-audit-log.spec.ts#L44) |
 
@@ -113,6 +134,7 @@
 | campos obrigatórios | deve indicar o campo obrigatório quando falta o e-mail | regressão |  | [login.spec.ts:82](../tests/api/auth/login.spec.ts#L82) |
 | campos obrigatórios | deve indicar o campo obrigatório quando falta a senha | regressão |  | [login.spec.ts:82](../tests/api/auth/login.spec.ts#L82) |
 | usuário inativo | deve recusar com conta inativa e sem token quando o usuário está inativo | regressão | sim | [login.spec.ts:98](../tests/api/auth/login.spec.ts#L98) |
+| e-mail com maiúsculas | deve autenticar quando o usuário digita o e-mail com as maiúsculas usadas no cadastro | regressão | sim | [login.spec.ts:120](../tests/api/auth/login.spec.ts#L120) |
 
 ### Paginação de medicamentos — SCRUM-33
 
@@ -138,6 +160,14 @@
 | parâmetros inválidos | deve recusar com 400 e "Confira o formato dos dados informados." quando o tamanho da página é decimal | regressão |  | [list-medications.spec.ts:256](../tests/api/medications/list-medications.spec.ts#L256) |
 | acesso | deve recusar com 401 quando a listagem é pedida sem token | regressão |  | [list-medications.spec.ts:274](../tests/api/medications/list-medications.spec.ts#L274) |
 
+### Sessão
+
+| Grupo | Caso | Suíte | Crítico | Código |
+|---|---|---|---|---|
+| token adulterado | deve recusar com 401 quando a assinatura foi alterada | regressão | sim | [login.spec.ts:173](../tests/api/auth/login.spec.ts#L173) |
+| token adulterado | deve recusar com 401 quando o conteúdo foi trocado para outro usuário | regressão | sim | [login.spec.ts:173](../tests/api/auth/login.spec.ts#L173) |
+| token adulterado | deve recusar com 401 quando o algoritmo foi trocado para none | regressão | sim | [login.spec.ts:173](../tests/api/auth/login.spec.ts#L173) |
+
 ### Ambiente
 
 | Grupo | Caso | Suíte | Crítico | Código |
@@ -154,9 +184,14 @@
 | acesso ao cadastro | não deve exibir "Novo Medicamento" quando o USER abre a lista | regressão | sim | [create-medication.spec.ts:24](../tests/e2e/medications/create-medication.spec.ts#L24) |
 | formulário | deve apresentar os campos obrigatórios e as listas de opções quando o formulário abre | regressão |  | [create-medication.spec.ts:50](../tests/e2e/medications/create-medication.spec.ts#L50) |
 | formulário | deve alertar e não enviar quando há campo obrigatório vazio | regressão |  | [create-medication.spec.ts:71](../tests/e2e/medications/create-medication.spec.ts#L71) |
-| formulário | deve alertar e não enviar quando a dosagem é zero | regressão |  | [create-medication.spec.ts:90](../tests/e2e/medications/create-medication.spec.ts#L90) |
-| salvar | deve exibir sucesso e mostrar o medicamento na lista quando todos os campos são válidos | smoke + regressão | sim | [create-medication.spec.ts:121](../tests/e2e/medications/create-medication.spec.ts#L121) |
-| salvar | deve exibir "Medicamento já cadastrado." quando o medicamento já existe | regressão | sim | [create-medication.spec.ts:145](../tests/e2e/medications/create-medication.spec.ts#L145) |
+| formulário | deve aceitar no máximo 200 caracteres quando o nome digitado passa do limite | regressão |  | [create-medication.spec.ts:90](../tests/e2e/medications/create-medication.spec.ts#L90) |
+| formulário | deve aceitar o valor no campo quando a dosagem tem 12 dígitos inteiros | regressão |  | [create-medication.spec.ts:103](../tests/e2e/medications/create-medication.spec.ts#L103) |
+| formulário | deve aceitar o valor no campo quando a dosagem tem 6 casas decimais | regressão |  | [create-medication.spec.ts:103](../tests/e2e/medications/create-medication.spec.ts#L103) |
+| formulário | deve alertar e não enviar quando a dosagem tem 13 dígitos inteiros | regressão |  | [create-medication.spec.ts:121](../tests/e2e/medications/create-medication.spec.ts#L121) |
+| formulário | deve alertar e não enviar quando a dosagem tem 7 casas decimais | regressão |  | [create-medication.spec.ts:121](../tests/e2e/medications/create-medication.spec.ts#L121) |
+| formulário | deve alertar e não enviar quando a dosagem é zero | regressão |  | [create-medication.spec.ts:141](../tests/e2e/medications/create-medication.spec.ts#L141) |
+| salvar | deve exibir sucesso e mostrar o medicamento na lista quando todos os campos são válidos | smoke + regressão | sim | [create-medication.spec.ts:172](../tests/e2e/medications/create-medication.spec.ts#L172) |
+| salvar | deve exibir "Medicamento já cadastrado." quando o medicamento já existe | regressão | sim | [create-medication.spec.ts:196](../tests/e2e/medications/create-medication.spec.ts#L196) |
 
 ### Cadastro de usuários — SCRUM-15
 
@@ -167,7 +202,10 @@
 | formulário | deve exibir sucesso e mostrar o usuário na lista quando o ADMIN preenche dados válidos | smoke + regressão | sim | [create-user.spec.ts:40](../tests/e2e/users/create-user.spec.ts#L40) |
 | formulário | deve alertar e não enviar quando um campo obrigatório está vazio | regressão |  | [create-user.spec.ts:58](../tests/e2e/users/create-user.spec.ts#L58) |
 | formulário | deve exibir "As senhas precisam ser iguais." e não enviar quando a confirmação é diferente | regressão |  | [create-user.spec.ts:76](../tests/e2e/users/create-user.spec.ts#L76) |
-| formulário | deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente | regressão | sim | [create-user.spec.ts:91](../tests/e2e/users/create-user.spec.ts#L91) |
+| formulário | deve manter só dígitos e no máximo 6 quando o ADMIN digita letras e 7 dígitos na senha | regressão |  | [create-user.spec.ts:91](../tests/e2e/users/create-user.spec.ts#L91) |
+| formulário | deve alertar e não enviar quando a senha tem 5 dígitos | regressão |  | [create-user.spec.ts:101](../tests/e2e/users/create-user.spec.ts#L101) |
+| formulário | deve informar o limite e não cadastrar quando o nome tem 256 caracteres | regressão |  | [create-user.spec.ts:117](../tests/e2e/users/create-user.spec.ts#L117) |
+| formulário | deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente | regressão | sim | [create-user.spec.ts:138](../tests/e2e/users/create-user.spec.ts#L138) |
 
 ### Gestão de usuários — SCRUM-14
 

@@ -1,5 +1,5 @@
 import { test, expect } from '../../../src/fixtures/test.ts';
-import { getUser } from '../../../src/data/users.ts';
+import { getUser, newUser } from '../../../src/data/users.ts';
 import { apiErrorSchema, loginResponseSchema } from '../../../src/schemas/auth.ts';
 
 const story = { type: 'story', description: 'SCRUM-1' };
@@ -110,5 +110,76 @@ test.describe(
         expect(body).not.toHaveProperty('token');
       },
     );
+  },
+);
+
+test.describe(
+  'Login › e-mail com maiúsculas',
+  { tag: ['@api', '@regression', '@critical'], annotation: story },
+  () => {
+    test(
+      'deve autenticar quando o usuário digita o e-mail com as maiúsculas usadas no cadastro',
+      // Defeito aberto: o cartão do README mostra a falha como conhecida. Remover ao corrigir.
+      { annotation: { type: 'defect', description: 'Jira SCRUM-46' } },
+      async ({ api, users }) => {
+        const data = newUser();
+        const typedAtSignUp = data.usuario.replace('qa.tmp', 'QA.Tmp');
+        await users.seed({ ...data, usuario: typedAtSignUp });
+
+        const response = await api.login(typedAtSignUp, data.senha);
+
+        expect(response.status(), 'CA05: e-mail e senha corretos entram no sistema').toBe(200);
+        expect(loginResponseSchema.parse(await response.json()).token).toBeTruthy();
+      },
+    );
+  },
+);
+
+// Sem história: o token JWT é a base de toda autorização da API.
+test.describe(
+  'Sessão › token adulterado',
+  {
+    tag: ['@api', '@regression', '@critical', '@security'],
+    annotation: { type: 'feature', description: 'segurança da sessão' },
+  },
+  () => {
+    const base64url = (value: string) => Buffer.from(value).toString('base64url');
+    const decode = (part: string) =>
+      JSON.parse(Buffer.from(part, 'base64url').toString()) as Record<string, unknown>;
+    const tamperings = [
+      {
+        condition: 'a assinatura foi alterada',
+        tamper: ([header, payload, signature]: string[]) =>
+          [header, payload, `${signature?.slice(0, -4)}AAAA`].join('.'),
+      },
+      {
+        condition: 'o conteúdo foi trocado para outro usuário',
+        tamper: ([header, payload, signature]: string[]) =>
+          [
+            header,
+            base64url(
+              JSON.stringify({ ...decode(String(payload)), sub: getUser('admin').usuario }),
+            ),
+            signature,
+          ].join('.'),
+      },
+      {
+        condition: 'o algoritmo foi trocado para none',
+        tamper: ([, payload]: string[]) =>
+          [base64url(JSON.stringify({ alg: 'none', typ: 'JWT' })), payload, ''].join('.'),
+      },
+    ];
+    for (const { condition, tamper } of tamperings) {
+      test(`deve recusar com 401 quando ${condition}`, async ({ api, users }) => {
+        const tampered = tamper(users.userToken.split('.'));
+
+        const response = await api.me(tampered);
+
+        expect(response.status()).toBe(401);
+        expect(apiErrorSchema.omit({ requestId: true }).parse(await response.json()).code).toBe(
+          'AUTH_UNAUTHORIZED',
+        );
+      });
+    }
   },
 );

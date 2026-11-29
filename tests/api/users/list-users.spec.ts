@@ -1,5 +1,6 @@
 import { test, expect } from '../../../src/fixtures/test.ts';
 import { getUser, newUser } from '../../../src/data/users.ts';
+import { tagged, taggedEmail } from '../../../src/data/source-tag.ts';
 import { apiErrorSchema } from '../../../src/schemas/auth.ts';
 import { userListSchema } from '../../../src/schemas/users.ts';
 
@@ -51,7 +52,7 @@ test.describe(
       }) => {
         const code = id();
         const target = await users.seed(
-          newUser({ nome: `QA Busca ${code}`, usuario: `qa.busca${code}@clinix.com` }),
+          newUser({ nome: tagged(`QA Busca ${code}`), usuario: taggedEmail(`busca${code}`) }),
         );
 
         const response = await api.listUsers(users.adminToken, term(code));

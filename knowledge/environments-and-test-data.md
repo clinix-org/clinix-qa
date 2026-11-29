@@ -39,4 +39,19 @@ Um único fluxo; não criar outros arquivos `.env`.
 - Estes três são somente leitura. Teste que altera usuário cria o próprio.
 - Massa nova recebida: converter para JSON sintético em `test-data/`. Se vier com senha ou dado real, parar e avisar.
 - Alvo padrão da suíte completa: containers com PostgreSQL e tela em 8091 (`BASE_URL=http://localhost:8091`); ao final, `@smoke` em H2. Se o `.env` apontar `BASE_URL` para a 5173 e o Vite não estiver no ar, a UI falha com conexão recusada (problema de ambiente, não do produto).
-- Massa de medicamentos: nome único por teste (`QA Medicamento <8 hex>`), removida pela fixture `medications` ao final, mesmo em falha. Na UI, a sessão vem da API (`signInAs`).
+- Massa de medicamentos: nome único por teste (`[PW] QA Medicamento <8 hex>`), removida pela fixture `medications` ao final, mesmo em falha. Na UI, a sessão vem da API (`signInAs`).
+
+### Etiqueta de origem (decisão do responsável em 2026-11-29)
+Todo registro criado por ferramenta leva a origem no texto, porque o banco grava sempre o mesmo ADMIN como responsável e não diz quem criou.
+
+| Origem | Nome / fabricante | E-mail |
+|---|---|---|
+| Playwright | `[PW] …` | `qa.pw.…@clinix.com` |
+| Postman | `[PM] …` | `qa.pm.…@clinix.com` |
+| Roteiro exploratório | `[EXP] …` | `qa.exp.…@clinix.com` |
+| Responsável, à mão | sem etiqueta | livre |
+
+- Constantes do Playwright em `src/data/source-tag.ts` (`tagged`, `taggedEmail`); fábricas e testes usam só elas.
+- Cada ferramenta apaga a própria massa ao terminar e **nunca** apaga registro sem a sua etiqueta.
+- Sobra de `[PW]` no banco indica limpeza de fixture que falhou: investigar. Sobra sem etiqueta é do responsável: não apagar sem OK.
+- Os perfis fixos (`admin`, `user`, `inactive`) não levam etiqueta.

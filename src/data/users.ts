@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { env } from '../config/env.ts';
+import { tagged, taggedEmail } from './source-tag.ts';
 
 const userSchema = z.object({
   nome: z.string().min(1),
@@ -43,8 +44,8 @@ export type NewUserPayload = {
 export function newUser(overrides: Partial<NewUserPayload> = {}): NewUserPayload {
   const id = randomUUID().replaceAll('-', '').slice(0, 10);
   return {
-    nome: `QA Usuario ${id}`,
-    usuario: `qa.tmp${id}@clinix.com`,
+    nome: tagged(`QA Usuario ${id}`),
+    usuario: taggedEmail(id),
     senha: '246810',
     role: 'USER',
     ...overrides,

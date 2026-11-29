@@ -91,7 +91,7 @@ test.describe(
     test(
       'deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente',
       // Defeito aberto: o cartão do README mostra a falha como conhecida. Remover ao corrigir.
-      { tag: '@critical', annotation: { type: 'defect', description: 'Qase CLINIX-7' } },
+      { tag: '@critical', annotation: { type: 'defect', description: 'Jira SCRUM-44' } },
       async ({ page, users, usersPage }) => {
         const existing = await users.seed(newUser());
         const data = newUser({ usuario: existing.usuario });

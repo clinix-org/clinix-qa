@@ -9,6 +9,7 @@ paths:
 ## Obrigatório
 - Um comportamento por teste, estrutura Preparar/Agir/Verificar, título em português: **"deve <resultado observável> quando <condição>"**. Sem número ou ID no título; agrupar com `test.describe`. Status HTTP sozinho não é resultado completo.
 - Testes DAMP: os valores que explicam o resultado ficam visíveis no teste.
+- Valor limite nos **dois lados**: quando a regra tem faixa, tamanho ou quantidade, testar o mínimo e o máximo, cada um com o vizinho inválido (ex.: 0/1 e 100/101). Valor exato (senha de 6 dígitos) testa 5, 6 e 7. Detalhes em `knowledge/test-design-techniques.md`.
 - Locators: `getByRole` > `getByLabel` > `getByText` > `getByTestId`. CSS só com justificativa; XPath proibido.
 - Asserções web-first (`await expect(locator)...`). Mensagem clara quando a falha não for óbvia.
 - API: validar status, `code` do erro, campos relevantes e schema (Zod). Não comparar o corpo inteiro com timestamps e IDs.
@@ -29,7 +30,7 @@ paths:
 ## Tags
 Nível: `@api` ou `@ui`. Suíte: `@smoke` ou `@regression`. Opcionais: `@critical`, `@contract`, `@security`, `@a11y`.
 Todo teste tem `annotation` `{ type: 'story', description: 'SCRUM-xx' }` (no `describe` quando vale para o grupo) ou `type: 'feature'`. `@exploratory` só em automação de apoio.
-Teste que falha por defeito aberto recebe `annotation` `{ type: 'defect', description: 'Qase CLINIX-n' }` no próprio teste: o cartão do README mostra a falha como conhecida, e sem a marcação ela aparece como **NOVA**. Marcar só depois de registrar o defeito; remover ao confirmar a correção (o resumo da regressão lista marcados que passaram). A marcação nunca substitui a asserção nem esconde a falha.
+Teste que falha por defeito aberto recebe `annotation` `{ type: 'defect', description: 'Jira SCRUM-n' }` (bug do Jira; marcações antigas `Qase CLINIX-n` valem até a migração) no próprio teste: o cartão do README mostra a falha como conhecida, e sem a marcação ela aparece como **NOVA**. Marcar só depois de registrar o defeito; remover ao confirmar a correção (o resumo da regressão lista marcados que passaram). A marcação nunca substitui a asserção nem esconde a falha.
 
 ## Flaky
 Retry na CI: no máximo 1, para coletar trace; passou no retry = flaky = defeito a investigar. Quarentena exige OK, motivo, dono e prazo.

@@ -50,24 +50,24 @@
 
 | Grupo | Caso | Suíte | Crítico | Código |
 |---|---|---|---|---|
-| cadastro válido | deve retornar 201 sem senha, ativo, com responsável e data/hora quando o ADMIN cadastra um Colaborador | smoke + regressão | sim | [create-user.spec.ts:20](../tests/api/users/create-user.spec.ts#L20) |
-| cadastro válido | deve retornar 201 sem senha, ativo, com responsável e data/hora quando o ADMIN cadastra um Administrador | smoke + regressão | sim | [create-user.spec.ts:20](../tests/api/users/create-user.spec.ts#L20) |
-| cadastro válido | deve autenticar com a senha cadastrada quando o usuário acabou de ser criado | smoke + regressão | sim | [create-user.spec.ts:59](../tests/api/users/create-user.spec.ts#L59) |
-| campos obrigatórios | deve recusar e indicar o campo quando falta o nome | regressão |  | [create-user.spec.ts:91](../tests/api/users/create-user.spec.ts#L91) |
-| campos obrigatórios | deve recusar e indicar o campo quando falta o e-mail | regressão |  | [create-user.spec.ts:91](../tests/api/users/create-user.spec.ts#L91) |
-| campos obrigatórios | deve recusar e indicar o campo quando falta a senha | regressão |  | [create-user.spec.ts:91](../tests/api/users/create-user.spec.ts#L91) |
-| campos obrigatórios | deve recusar e indicar o campo quando falta o perfil | regressão |  | [create-user.spec.ts:91](../tests/api/users/create-user.spec.ts#L91) |
-| tamanho do nome | deve cadastrar quando o nome tem o máximo de 255 caracteres | regressão |  | [create-user.spec.ts:115](../tests/api/users/create-user.spec.ts#L115) |
-| tamanho do nome | deve recusar e indicar o nome quando ele tem 256 caracteres | regressão |  | [create-user.spec.ts:127](../tests/api/users/create-user.spec.ts#L127) |
-| e-mail corporativo | deve recusar quando o e-mail não pertence ao domínio @clinix.com | regressão |  | [create-user.spec.ts:148](../tests/api/users/create-user.spec.ts#L148) |
-| e-mail corporativo | deve recusar quando o e-mail não tem formato válido | regressão |  | [create-user.spec.ts:163](../tests/api/users/create-user.spec.ts#L163) |
-| senha de 6 dígitos | deve recusar quando a senha tem 5 dígitos | regressão |  | [create-user.spec.ts:191](../tests/api/users/create-user.spec.ts#L191) |
-| senha de 6 dígitos | deve recusar quando a senha tem 7 dígitos | regressão |  | [create-user.spec.ts:191](../tests/api/users/create-user.spec.ts#L191) |
-| senha de 6 dígitos | deve recusar quando a senha tem letra | regressão |  | [create-user.spec.ts:191](../tests/api/users/create-user.spec.ts#L191) |
-| e-mail único | deve retornar 409 com mensagem e manter um só cadastro quando o e-mail já existe (idêntico) | regressão | sim | [create-user.spec.ts:218](../tests/api/users/create-user.spec.ts#L218) |
-| e-mail único | deve retornar 409 com mensagem e manter um só cadastro quando o e-mail já existe (com letras maiúsculas) | regressão | sim | [create-user.spec.ts:218](../tests/api/users/create-user.spec.ts#L218) |
-| acesso administrativo | deve recusar sem cadastrar quando o USER tenta cadastrar | regressão | sim | [create-user.spec.ts:242](../tests/api/users/create-user.spec.ts#L242) |
-| acesso administrativo | deve recusar sem cadastrar quando não há token | regressão | sim | [create-user.spec.ts:254](../tests/api/users/create-user.spec.ts#L254) |
+| cadastro válido | deve retornar 201 sem senha, ativo, com responsável e data/hora quando o ADMIN cadastra um Colaborador | smoke + regressão | sim | [create-user.spec.ts:21](../tests/api/users/create-user.spec.ts#L21) |
+| cadastro válido | deve retornar 201 sem senha, ativo, com responsável e data/hora quando o ADMIN cadastra um Administrador | smoke + regressão | sim | [create-user.spec.ts:21](../tests/api/users/create-user.spec.ts#L21) |
+| cadastro válido | deve autenticar com a senha cadastrada quando o usuário acabou de ser criado | smoke + regressão | sim | [create-user.spec.ts:60](../tests/api/users/create-user.spec.ts#L60) |
+| campos obrigatórios | deve recusar e indicar o campo quando falta o nome | regressão |  | [create-user.spec.ts:92](../tests/api/users/create-user.spec.ts#L92) |
+| campos obrigatórios | deve recusar e indicar o campo quando falta o e-mail | regressão |  | [create-user.spec.ts:92](../tests/api/users/create-user.spec.ts#L92) |
+| campos obrigatórios | deve recusar e indicar o campo quando falta a senha | regressão |  | [create-user.spec.ts:92](../tests/api/users/create-user.spec.ts#L92) |
+| campos obrigatórios | deve recusar e indicar o campo quando falta o perfil | regressão |  | [create-user.spec.ts:92](../tests/api/users/create-user.spec.ts#L92) |
+| tamanho do nome | deve cadastrar quando o nome tem o máximo de 255 caracteres | regressão |  | [create-user.spec.ts:116](../tests/api/users/create-user.spec.ts#L116) |
+| tamanho do nome | deve recusar e indicar o nome quando ele tem 256 caracteres | regressão |  | [create-user.spec.ts:128](../tests/api/users/create-user.spec.ts#L128) |
+| e-mail corporativo | deve recusar quando o e-mail não pertence ao domínio @clinix.com | regressão |  | [create-user.spec.ts:149](../tests/api/users/create-user.spec.ts#L149) |
+| e-mail corporativo | deve recusar quando o e-mail não tem formato válido | regressão |  | [create-user.spec.ts:164](../tests/api/users/create-user.spec.ts#L164) |
+| senha de 6 dígitos | deve recusar quando a senha tem 5 dígitos | regressão |  | [create-user.spec.ts:192](../tests/api/users/create-user.spec.ts#L192) |
+| senha de 6 dígitos | deve recusar quando a senha tem 7 dígitos | regressão |  | [create-user.spec.ts:192](../tests/api/users/create-user.spec.ts#L192) |
+| senha de 6 dígitos | deve recusar quando a senha tem letra | regressão |  | [create-user.spec.ts:192](../tests/api/users/create-user.spec.ts#L192) |
+| e-mail único | deve retornar 409 com mensagem e manter um só cadastro quando o e-mail já existe (idêntico) | regressão | sim | [create-user.spec.ts:219](../tests/api/users/create-user.spec.ts#L219) |
+| e-mail único | deve retornar 409 com mensagem e manter um só cadastro quando o e-mail já existe (com letras maiúsculas) | regressão | sim | [create-user.spec.ts:219](../tests/api/users/create-user.spec.ts#L219) |
+| acesso administrativo | deve recusar sem cadastrar quando o USER tenta cadastrar | regressão | sim | [create-user.spec.ts:243](../tests/api/users/create-user.spec.ts#L243) |
+| acesso administrativo | deve recusar sem cadastrar quando não há token | regressão | sim | [create-user.spec.ts:255](../tests/api/users/create-user.spec.ts#L255) |
 
 ### Edição de medicamentos — SCRUM-23
 
@@ -87,10 +87,10 @@
 
 | Grupo | Caso | Suíte | Crítico | Código |
 |---|---|---|---|---|
-| listagem | deve listar administradores, colaboradores, ativos e inativos sem expor a senha quando o ADMIN consulta | smoke + regressão | sim | [list-users.spec.ts:15](../tests/api/users/list-users.spec.ts#L15) |
-| busca sem resultado | deve retornar 200 e lista vazia quando nenhum usuário corresponde à busca | regressão |  | [list-users.spec.ts:71](../tests/api/users/list-users.spec.ts#L71) |
-| acesso à listagem | deve recusar com 403 quando o USER consulta a lista de usuários | regressão | sim | [list-users.spec.ts:90](../tests/api/users/list-users.spec.ts#L90) |
-| acesso à listagem | deve recusar com 401 quando a lista de usuários é consultada sem token | regressão | sim | [list-users.spec.ts:100](../tests/api/users/list-users.spec.ts#L100) |
+| listagem | deve listar administradores, colaboradores, ativos e inativos sem expor a senha quando o ADMIN consulta | smoke + regressão | sim | [list-users.spec.ts:16](../tests/api/users/list-users.spec.ts#L16) |
+| busca sem resultado | deve retornar 200 e lista vazia quando nenhum usuário corresponde à busca | regressão |  | [list-users.spec.ts:72](../tests/api/users/list-users.spec.ts#L72) |
+| acesso à listagem | deve recusar com 403 quando o USER consulta a lista de usuários | regressão | sim | [list-users.spec.ts:91](../tests/api/users/list-users.spec.ts#L91) |
+| acesso à listagem | deve recusar com 401 quando a lista de usuários é consultada sem token | regressão | sim | [list-users.spec.ts:101](../tests/api/users/list-users.spec.ts#L101) |
 
 ### Gestão de usuários — SCRUM-16
 
@@ -101,9 +101,9 @@
 | exclusão | deve retornar 404 quando o usuário excluído não existe | regressão | sim | [delete-user.spec.ts:52](../tests/api/users/delete-user.spec.ts#L52) |
 | acesso à exclusão | deve recusar com 403 sem excluir quando o USER tenta excluir | regressão | sim | [delete-user.spec.ts:84](../tests/api/users/delete-user.spec.ts#L84) |
 | acesso à exclusão | deve recusar com 401 sem excluir quando não há token | regressão | sim | [delete-user.spec.ts:84](../tests/api/users/delete-user.spec.ts#L84) |
-| pesquisa | deve encontrar somente o usuário correspondente quando a busca usa parte do nome | regressão |  | [list-users.spec.ts:48](../tests/api/users/list-users.spec.ts#L48) |
-| pesquisa | deve encontrar somente o usuário correspondente quando a busca usa parte do e-mail | regressão |  | [list-users.spec.ts:48](../tests/api/users/list-users.spec.ts#L48) |
-| pesquisa | deve encontrar somente o usuário correspondente quando a busca usa o nome em maiúsculas | regressão |  | [list-users.spec.ts:48](../tests/api/users/list-users.spec.ts#L48) |
+| pesquisa | deve encontrar somente o usuário correspondente quando a busca usa parte do nome | regressão |  | [list-users.spec.ts:49](../tests/api/users/list-users.spec.ts#L49) |
+| pesquisa | deve encontrar somente o usuário correspondente quando a busca usa parte do e-mail | regressão |  | [list-users.spec.ts:49](../tests/api/users/list-users.spec.ts#L49) |
+| pesquisa | deve encontrar somente o usuário correspondente quando a busca usa o nome em maiúsculas | regressão |  | [list-users.spec.ts:49](../tests/api/users/list-users.spec.ts#L49) |
 | edição | deve gravar nome, perfil e status com responsável e data/hora quando o ADMIN edita o usuário | smoke + regressão | sim | [update-user.spec.ts:23](../tests/api/users/update-user.spec.ts#L23) |
 | edição | deve recusar com 409 sem alterar quando o novo e-mail pertence a outro usuário | regressão | sim | [update-user.spec.ts:48](../tests/api/users/update-user.spec.ts#L48) |
 | edição | deve retornar 404 quando o usuário editado não existe | regressão | sim | [update-user.spec.ts:72](../tests/api/users/update-user.spec.ts#L72) |
@@ -125,16 +125,16 @@
 
 | Grupo | Caso | Suíte | Crítico | Código |
 |---|---|---|---|---|
-| credenciais válidas | deve retornar token aceito em /auth/me quando as credenciais são válidas | smoke + regressão | sim | [login.spec.ts:13](../tests/api/auth/login.spec.ts#L13) |
-| credenciais inválidas | deve recusar com a mesma mensagem quando a senha está incorreta | regressão | sim | [login.spec.ts:39](../tests/api/auth/login.spec.ts#L39) |
-| credenciais inválidas | deve recusar com a mesma mensagem quando o e-mail não está cadastrado | regressão | sim | [login.spec.ts:39](../tests/api/auth/login.spec.ts#L39) |
-| credenciais inválidas | deve recusar o acesso quando a senha tem 5 dígitos | regressão | sim | [login.spec.ts:50](../tests/api/auth/login.spec.ts#L50) |
-| credenciais inválidas | deve recusar o acesso quando a senha tem 7 dígitos | regressão | sim | [login.spec.ts:50](../tests/api/auth/login.spec.ts#L50) |
-| credenciais inválidas | deve recusar o acesso quando a senha tem 6 caracteres com letra | regressão | sim | [login.spec.ts:62](../tests/api/auth/login.spec.ts#L62) |
-| campos obrigatórios | deve indicar o campo obrigatório quando falta o e-mail | regressão |  | [login.spec.ts:82](../tests/api/auth/login.spec.ts#L82) |
-| campos obrigatórios | deve indicar o campo obrigatório quando falta a senha | regressão |  | [login.spec.ts:82](../tests/api/auth/login.spec.ts#L82) |
-| usuário inativo | deve recusar com conta inativa e sem token quando o usuário está inativo | regressão | sim | [login.spec.ts:98](../tests/api/auth/login.spec.ts#L98) |
-| e-mail com maiúsculas | deve autenticar quando o usuário digita o e-mail com as maiúsculas usadas no cadastro | regressão | sim | [login.spec.ts:120](../tests/api/auth/login.spec.ts#L120) |
+| credenciais válidas | deve retornar token aceito em /auth/me quando as credenciais são válidas | smoke + regressão | sim | [login.spec.ts:14](../tests/api/auth/login.spec.ts#L14) |
+| credenciais inválidas | deve recusar com a mesma mensagem quando a senha está incorreta | regressão | sim | [login.spec.ts:40](../tests/api/auth/login.spec.ts#L40) |
+| credenciais inválidas | deve recusar com a mesma mensagem quando o e-mail não está cadastrado | regressão | sim | [login.spec.ts:40](../tests/api/auth/login.spec.ts#L40) |
+| credenciais inválidas | deve recusar o acesso quando a senha tem 5 dígitos | regressão | sim | [login.spec.ts:51](../tests/api/auth/login.spec.ts#L51) |
+| credenciais inválidas | deve recusar o acesso quando a senha tem 7 dígitos | regressão | sim | [login.spec.ts:51](../tests/api/auth/login.spec.ts#L51) |
+| credenciais inválidas | deve recusar o acesso quando a senha tem 6 caracteres com letra | regressão | sim | [login.spec.ts:63](../tests/api/auth/login.spec.ts#L63) |
+| campos obrigatórios | deve indicar o campo obrigatório quando falta o e-mail | regressão |  | [login.spec.ts:83](../tests/api/auth/login.spec.ts#L83) |
+| campos obrigatórios | deve indicar o campo obrigatório quando falta a senha | regressão |  | [login.spec.ts:83](../tests/api/auth/login.spec.ts#L83) |
+| usuário inativo | deve recusar com conta inativa e sem token quando o usuário está inativo | regressão | sim | [login.spec.ts:99](../tests/api/auth/login.spec.ts#L99) |
+| e-mail com maiúsculas | deve autenticar quando o usuário digita o e-mail com as maiúsculas usadas no cadastro | regressão | sim | [login.spec.ts:121](../tests/api/auth/login.spec.ts#L121) |
 
 ### Paginação de medicamentos — SCRUM-33
 
@@ -164,9 +164,9 @@
 
 | Grupo | Caso | Suíte | Crítico | Código |
 |---|---|---|---|---|
-| token adulterado | deve recusar com 401 quando a assinatura foi alterada | regressão | sim | [login.spec.ts:173](../tests/api/auth/login.spec.ts#L173) |
-| token adulterado | deve recusar com 401 quando o conteúdo foi trocado para outro usuário | regressão | sim | [login.spec.ts:173](../tests/api/auth/login.spec.ts#L173) |
-| token adulterado | deve recusar com 401 quando o algoritmo foi trocado para none | regressão | sim | [login.spec.ts:173](../tests/api/auth/login.spec.ts#L173) |
+| token adulterado | deve recusar com 401 quando a assinatura foi alterada | regressão | sim | [login.spec.ts:174](../tests/api/auth/login.spec.ts#L174) |
+| token adulterado | deve recusar com 401 quando o conteúdo foi trocado para outro usuário | regressão | sim | [login.spec.ts:174](../tests/api/auth/login.spec.ts#L174) |
+| token adulterado | deve recusar com 401 quando o algoritmo foi trocado para none | regressão | sim | [login.spec.ts:174](../tests/api/auth/login.spec.ts#L174) |
 
 ### Ambiente
 
@@ -213,18 +213,18 @@
 
 | Grupo | Caso | Suíte | Crítico | Código |
 |---|---|---|---|---|
-| acesso pelo dashboard | deve abrir a lista de usuários quando o ADMIN clica em "Usuários" no menu do dashboard | regressão | sim | [list-users.spec.ts:11](../tests/e2e/users/list-users.spec.ts#L11) |
-| acesso pelo dashboard | não deve exibir o módulo Usuários quando o USER abre o dashboard | regressão | sim | [list-users.spec.ts:27](../tests/e2e/users/list-users.spec.ts#L27) |
-| acesso pelo dashboard | deve exibir acesso negado quando o USER abre /usuarios pelo endereço | regressão | sim | [list-users.spec.ts:43](../tests/e2e/users/list-users.spec.ts#L43) |
-| lista | deve exibir usuário, e-mail, acesso, status e os ícones de editar e excluir quando o ADMIN abre a lista | smoke + regressão | sim | [list-users.spec.ts:62](../tests/e2e/users/list-users.spec.ts#L62) |
-| pesquisa na tela | deve exibir "Nenhum usuário encontrado." quando a busca não encontra usuários | regressão |  | [list-users.spec.ts:105](../tests/e2e/users/list-users.spec.ts#L105) |
+| acesso pelo dashboard | deve abrir a lista de usuários quando o ADMIN clica em "Usuários" no menu do dashboard | regressão | sim | [list-users.spec.ts:12](../tests/e2e/users/list-users.spec.ts#L12) |
+| acesso pelo dashboard | não deve exibir o módulo Usuários quando o USER abre o dashboard | regressão | sim | [list-users.spec.ts:28](../tests/e2e/users/list-users.spec.ts#L28) |
+| acesso pelo dashboard | deve exibir acesso negado quando o USER abre /usuarios pelo endereço | regressão | sim | [list-users.spec.ts:44](../tests/e2e/users/list-users.spec.ts#L44) |
+| lista | deve exibir usuário, e-mail, acesso, status e os ícones de editar e excluir quando o ADMIN abre a lista | smoke + regressão | sim | [list-users.spec.ts:63](../tests/e2e/users/list-users.spec.ts#L63) |
+| pesquisa na tela | deve exibir "Nenhum usuário encontrado." quando a busca não encontra usuários | regressão |  | [list-users.spec.ts:106](../tests/e2e/users/list-users.spec.ts#L106) |
 
 ### Gestão de usuários — SCRUM-16
 
 | Grupo | Caso | Suíte | Crítico | Código |
 |---|---|---|---|---|
-| pesquisa na tela | deve mostrar somente o usuário correspondente quando o ADMIN pesquisa por parte do e-mail | regressão |  | [list-users.spec.ts:90](../tests/e2e/users/list-users.spec.ts#L90) |
-| pesquisa na tela | deve impedir que o ADMIN exclua a si mesmo quando abre a própria linha | regressão |  | [list-users.spec.ts:117](../tests/e2e/users/list-users.spec.ts#L117) |
+| pesquisa na tela | deve mostrar somente o usuário correspondente quando o ADMIN pesquisa por parte do e-mail | regressão |  | [list-users.spec.ts:91](../tests/e2e/users/list-users.spec.ts#L91) |
+| pesquisa na tela | deve impedir que o ADMIN exclua a si mesmo quando abre a própria linha | regressão |  | [list-users.spec.ts:118](../tests/e2e/users/list-users.spec.ts#L118) |
 | edição na tela | deve abrir a edição com nome, e-mail, perfil e status do usuário quando o ADMIN clica no lápis | regressão |  | [manage-users.spec.ts:11](../tests/e2e/users/manage-users.spec.ts#L11) |
 | edição na tela | deve atualizar a lista quando o ADMIN salva nome e status alterados | regressão | sim | [manage-users.spec.ts:29](../tests/e2e/users/manage-users.spec.ts#L29) |
 | exclusão na tela | deve pedir confirmação e manter o usuário quando o ADMIN cancela a exclusão | regressão | sim | [manage-users.spec.ts:61](../tests/e2e/users/manage-users.spec.ts#L61) |

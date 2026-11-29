@@ -8,6 +8,8 @@ Plano aprovado pelo responsável em 2026-11-26 (API e UI). Testado contra backen
 | [x] | Deve recusar sem cadastrar quando: o USER tenta cadastrar (403); não há token (401) | Estados | API (2) | regression/noturno |
 | [x] | Deve recusar quando a dosagem é: zero; negativa | Limite | API (2) | regression/noturno |
 | [x] | Deve cadastrar quando a dosagem é a menor positiva aceita (0.000001) | Limite | API | regression/noturno |
+| [x] | Deve cadastrar quando: o nome tem o máximo de 200 caracteres; há o máximo de 30 princípios ativos; a dosagem tem 12 dígitos inteiros | Limite (máximo) | API (3) | regression/noturno |
+| [x] | Deve recusar quando: o nome tem 201 caracteres; a lista de princípios ativos está vazia; há 31 princípios ativos; a dosagem tem 13 dígitos inteiros; a dosagem tem 7 casas decimais | Limite (máximo) | API (5) | regression/noturno |
 | [x] | Deve indicar o campo obrigatório quando falta: o nome; o princípio ativo; a dosagem; a unidade; a categoria; a apresentação; o fabricante | Partição | API (7) | regression/noturno |
 | [x] | Deve recusar quando a opção não pertence à lista de: unidade; categoria; apresentação | Partição | API (3) | regression/noturno |
 | [x] | Deve retornar as listas de unidades, categorias e apresentações quando o usuário está autenticado | Partição | API | regression/noturno |
@@ -26,6 +28,7 @@ Massa: nome único por teste (`QA Medicamento <8 hex>`); a fixture `medications`
 Prova de falha (2026-11-26): backend adulterado em cópia temporária (sem `@PreAuthorize`, dosagem 0 aceita, duplicidade desligada, responsável fixo, fabricante opcional): cada adulteração reprovou exatamente o teste correspondente; os demais 17 passaram. UI: frontend adulterado em cópia temporária (botão para todos, lista sem obrigatoriedade, fabricante opcional, dosagem 0 aceita, texto de sucesso trocado, aviso de duplicidade desligado): 6 de 6 reprovados pelo motivo certo; o teste do botão para ADMIN, não adulterado, passou.
 Fora do escopo: edição e exclusão (existem na API, sem história; o DELETE só é usado para limpar massa); estoque; filtro; carga (k6, depois).
 Exploratório: a fazer — vários princípios ativos (até 30), dosagem com vírgula e 6 casas, nome com acento/caixa/espaços, duplo clique em Cadastrar, teclado, nome longo no toast.
+Limites máximos (2026-11-28): oráculo é o código (`@Size`, `@Digits` e colunas do banco), a confirmar na história. Prova de falha em cópias temporárias do backend no PostgreSQL local: limites +1 e lista vazia aceita reprovaram exatamente os 5 testes de recusa daqui e o do nome do usuário; limites −1 reprovaram exatamente os 3 de aceite daqui e o do nome do usuário.
 Observações (baixa severidade, fora dos critérios):
 - O 401 sem token não traz `requestId`, e o texto diz "Sessão expirada ou inválido." (concordância). Já existia antes da SCRUM-21.
 - `createdAt` do POST tem nanossegundos; o valor persistido no PostgreSQL tem microssegundos. O instante coincide em milissegundos.

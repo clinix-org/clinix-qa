@@ -5,10 +5,10 @@
 
 | Tipo | Casos | Smoke (PR) | Críticos |
 |---|---|---|---|
-| API | 86 | 10 | 37 |
+| API | 97 | 10 | 38 |
 | Interface web (UI) | 48 | 8 | 18 |
 | Desempenho (k6) | 0 | 0 | 0 |
-| **Total** | **134** | **18** | **55** |
+| **Total** | **145** | **18** | **56** |
 
 ## API
 
@@ -22,21 +22,29 @@
 | dosagem positiva | deve recusar quando a dosagem é zero | regressão | sim | [create-medication.spec.ts:93](../tests/api/medications/create-medication.spec.ts#L93) |
 | dosagem positiva | deve recusar quando a dosagem é negativa | regressão | sim | [create-medication.spec.ts:93](../tests/api/medications/create-medication.spec.ts#L93) |
 | dosagem positiva | deve cadastrar quando a dosagem é a menor positiva aceita | regressão | sim | [create-medication.spec.ts:110](../tests/api/medications/create-medication.spec.ts#L110) |
-| campos obrigatórios | deve indicar o campo obrigatório quando falta o nome | regressão |  | [create-medication.spec.ts:161](../tests/api/medications/create-medication.spec.ts#L161) |
-| campos obrigatórios | deve indicar o campo obrigatório quando falta o princípio ativo | regressão |  | [create-medication.spec.ts:161](../tests/api/medications/create-medication.spec.ts#L161) |
-| campos obrigatórios | deve indicar o campo obrigatório quando falta a dosagem | regressão |  | [create-medication.spec.ts:161](../tests/api/medications/create-medication.spec.ts#L161) |
-| campos obrigatórios | deve indicar o campo obrigatório quando falta a unidade | regressão |  | [create-medication.spec.ts:161](../tests/api/medications/create-medication.spec.ts#L161) |
-| campos obrigatórios | deve indicar o campo obrigatório quando falta a categoria | regressão |  | [create-medication.spec.ts:161](../tests/api/medications/create-medication.spec.ts#L161) |
-| campos obrigatórios | deve indicar o campo obrigatório quando falta a apresentação | regressão |  | [create-medication.spec.ts:161](../tests/api/medications/create-medication.spec.ts#L161) |
-| campos obrigatórios | deve indicar o campo obrigatório quando falta o fabricante | regressão |  | [create-medication.spec.ts:161](../tests/api/medications/create-medication.spec.ts#L161) |
-| listas predefinidas | deve retornar as listas de unidades, categorias e apresentações quando o usuário está autenticado | regressão |  | [create-medication.spec.ts:180](../tests/api/medications/create-medication.spec.ts#L180) |
-| listas predefinidas | deve recusar quando a opção não pertence à lista de unidade | regressão |  | [create-medication.spec.ts:216](../tests/api/medications/create-medication.spec.ts#L216) |
-| listas predefinidas | deve recusar quando a opção não pertence à lista de categoria | regressão |  | [create-medication.spec.ts:216](../tests/api/medications/create-medication.spec.ts#L216) |
-| listas predefinidas | deve recusar quando a opção não pertence à lista de apresentação | regressão |  | [create-medication.spec.ts:216](../tests/api/medications/create-medication.spec.ts#L216) |
-| medicamento já cadastrado | deve retornar 409 e "Medicamento já cadastrado." quando nome, dosagem e unidade já existem | smoke + regressão | sim | [create-medication.spec.ts:237](../tests/api/medications/create-medication.spec.ts#L237) |
-| mesmo nome com outra dosagem ou unidade | deve cadastrar quando o nome é igual e muda a dosagem | regressão |  | [create-medication.spec.ts:263](../tests/api/medications/create-medication.spec.ts#L263) |
-| mesmo nome com outra dosagem ou unidade | deve cadastrar quando o nome é igual e muda a unidade | regressão |  | [create-medication.spec.ts:263](../tests/api/medications/create-medication.spec.ts#L263) |
-| lista principal | deve aparecer na listagem quando o cadastro é concluído | regressão |  | [create-medication.spec.ts:289](../tests/api/medications/create-medication.spec.ts#L289) |
+| tamanho do nome | deve cadastrar quando o nome tem o máximo de 200 caracteres | regressão |  | [create-medication.spec.ts:143](../tests/api/medications/create-medication.spec.ts#L143) |
+| tamanho do nome | deve recusar e indicar o nome quando ele tem 201 caracteres | regressão |  | [create-medication.spec.ts:160](../tests/api/medications/create-medication.spec.ts#L160) |
+| quantidade de princípios ativos | deve cadastrar quando há o máximo de 30 princípios ativos | regressão |  | [create-medication.spec.ts:179](../tests/api/medications/create-medication.spec.ts#L179) |
+| quantidade de princípios ativos | deve recusar quando a lista de princípios ativos está vazia | regressão |  | [create-medication.spec.ts:208](../tests/api/medications/create-medication.spec.ts#L208) |
+| quantidade de princípios ativos | deve recusar quando há 31 princípios ativos | regressão |  | [create-medication.spec.ts:208](../tests/api/medications/create-medication.spec.ts#L208) |
+| precisão da dosagem | deve cadastrar quando a dosagem tem 12 dígitos inteiros | regressão |  | [create-medication.spec.ts:227](../tests/api/medications/create-medication.spec.ts#L227) |
+| precisão da dosagem | deve recusar quando a dosagem tem 13 dígitos inteiros | regressão |  | [create-medication.spec.ts:252](../tests/api/medications/create-medication.spec.ts#L252) |
+| precisão da dosagem | deve recusar quando a dosagem tem 7 casas decimais | regressão |  | [create-medication.spec.ts:252](../tests/api/medications/create-medication.spec.ts#L252) |
+| campos obrigatórios | deve indicar o campo obrigatório quando falta o nome | regressão |  | [create-medication.spec.ts:300](../tests/api/medications/create-medication.spec.ts#L300) |
+| campos obrigatórios | deve indicar o campo obrigatório quando falta o princípio ativo | regressão |  | [create-medication.spec.ts:300](../tests/api/medications/create-medication.spec.ts#L300) |
+| campos obrigatórios | deve indicar o campo obrigatório quando falta a dosagem | regressão |  | [create-medication.spec.ts:300](../tests/api/medications/create-medication.spec.ts#L300) |
+| campos obrigatórios | deve indicar o campo obrigatório quando falta a unidade | regressão |  | [create-medication.spec.ts:300](../tests/api/medications/create-medication.spec.ts#L300) |
+| campos obrigatórios | deve indicar o campo obrigatório quando falta a categoria | regressão |  | [create-medication.spec.ts:300](../tests/api/medications/create-medication.spec.ts#L300) |
+| campos obrigatórios | deve indicar o campo obrigatório quando falta a apresentação | regressão |  | [create-medication.spec.ts:300](../tests/api/medications/create-medication.spec.ts#L300) |
+| campos obrigatórios | deve indicar o campo obrigatório quando falta o fabricante | regressão |  | [create-medication.spec.ts:300](../tests/api/medications/create-medication.spec.ts#L300) |
+| listas predefinidas | deve retornar as listas de unidades, categorias e apresentações quando o usuário está autenticado | regressão |  | [create-medication.spec.ts:319](../tests/api/medications/create-medication.spec.ts#L319) |
+| listas predefinidas | deve recusar quando a opção não pertence à lista de unidade | regressão |  | [create-medication.spec.ts:355](../tests/api/medications/create-medication.spec.ts#L355) |
+| listas predefinidas | deve recusar quando a opção não pertence à lista de categoria | regressão |  | [create-medication.spec.ts:355](../tests/api/medications/create-medication.spec.ts#L355) |
+| listas predefinidas | deve recusar quando a opção não pertence à lista de apresentação | regressão |  | [create-medication.spec.ts:355](../tests/api/medications/create-medication.spec.ts#L355) |
+| medicamento já cadastrado | deve retornar 409 e "Medicamento já cadastrado." quando nome, dosagem e unidade já existem | smoke + regressão | sim | [create-medication.spec.ts:376](../tests/api/medications/create-medication.spec.ts#L376) |
+| mesmo nome com outra dosagem ou unidade | deve cadastrar quando o nome é igual e muda a dosagem | regressão |  | [create-medication.spec.ts:402](../tests/api/medications/create-medication.spec.ts#L402) |
+| mesmo nome com outra dosagem ou unidade | deve cadastrar quando o nome é igual e muda a unidade | regressão |  | [create-medication.spec.ts:402](../tests/api/medications/create-medication.spec.ts#L402) |
+| lista principal | deve aparecer na listagem quando o cadastro é concluído | regressão |  | [create-medication.spec.ts:428](../tests/api/medications/create-medication.spec.ts#L428) |
 
 ### Cadastro de usuários — SCRUM-15
 
@@ -49,15 +57,17 @@
 | campos obrigatórios | deve recusar e indicar o campo quando falta o e-mail | regressão |  | [create-user.spec.ts:91](../tests/api/users/create-user.spec.ts#L91) |
 | campos obrigatórios | deve recusar e indicar o campo quando falta a senha | regressão |  | [create-user.spec.ts:91](../tests/api/users/create-user.spec.ts#L91) |
 | campos obrigatórios | deve recusar e indicar o campo quando falta o perfil | regressão |  | [create-user.spec.ts:91](../tests/api/users/create-user.spec.ts#L91) |
-| e-mail corporativo | deve recusar quando o e-mail não pertence ao domínio @clinix.com | regressão |  | [create-user.spec.ts:111](../tests/api/users/create-user.spec.ts#L111) |
-| e-mail corporativo | deve recusar quando o e-mail não tem formato válido | regressão |  | [create-user.spec.ts:126](../tests/api/users/create-user.spec.ts#L126) |
-| senha de 6 dígitos | deve recusar quando a senha tem 5 dígitos | regressão |  | [create-user.spec.ts:154](../tests/api/users/create-user.spec.ts#L154) |
-| senha de 6 dígitos | deve recusar quando a senha tem 7 dígitos | regressão |  | [create-user.spec.ts:154](../tests/api/users/create-user.spec.ts#L154) |
-| senha de 6 dígitos | deve recusar quando a senha tem letra | regressão |  | [create-user.spec.ts:154](../tests/api/users/create-user.spec.ts#L154) |
-| e-mail único | deve retornar 409 com mensagem e manter um só cadastro quando o e-mail já existe (idêntico) | regressão | sim | [create-user.spec.ts:181](../tests/api/users/create-user.spec.ts#L181) |
-| e-mail único | deve retornar 409 com mensagem e manter um só cadastro quando o e-mail já existe (com letras maiúsculas) | regressão | sim | [create-user.spec.ts:181](../tests/api/users/create-user.spec.ts#L181) |
-| acesso administrativo | deve recusar sem cadastrar quando o USER tenta cadastrar | regressão | sim | [create-user.spec.ts:205](../tests/api/users/create-user.spec.ts#L205) |
-| acesso administrativo | deve recusar sem cadastrar quando não há token | regressão | sim | [create-user.spec.ts:217](../tests/api/users/create-user.spec.ts#L217) |
+| tamanho do nome | deve cadastrar quando o nome tem o máximo de 255 caracteres | regressão |  | [create-user.spec.ts:115](../tests/api/users/create-user.spec.ts#L115) |
+| tamanho do nome | deve recusar e indicar o nome quando ele tem 256 caracteres | regressão |  | [create-user.spec.ts:127](../tests/api/users/create-user.spec.ts#L127) |
+| e-mail corporativo | deve recusar quando o e-mail não pertence ao domínio @clinix.com | regressão |  | [create-user.spec.ts:148](../tests/api/users/create-user.spec.ts#L148) |
+| e-mail corporativo | deve recusar quando o e-mail não tem formato válido | regressão |  | [create-user.spec.ts:163](../tests/api/users/create-user.spec.ts#L163) |
+| senha de 6 dígitos | deve recusar quando a senha tem 5 dígitos | regressão |  | [create-user.spec.ts:191](../tests/api/users/create-user.spec.ts#L191) |
+| senha de 6 dígitos | deve recusar quando a senha tem 7 dígitos | regressão |  | [create-user.spec.ts:191](../tests/api/users/create-user.spec.ts#L191) |
+| senha de 6 dígitos | deve recusar quando a senha tem letra | regressão |  | [create-user.spec.ts:191](../tests/api/users/create-user.spec.ts#L191) |
+| e-mail único | deve retornar 409 com mensagem e manter um só cadastro quando o e-mail já existe (idêntico) | regressão | sim | [create-user.spec.ts:218](../tests/api/users/create-user.spec.ts#L218) |
+| e-mail único | deve retornar 409 com mensagem e manter um só cadastro quando o e-mail já existe (com letras maiúsculas) | regressão | sim | [create-user.spec.ts:218](../tests/api/users/create-user.spec.ts#L218) |
+| acesso administrativo | deve recusar sem cadastrar quando o USER tenta cadastrar | regressão | sim | [create-user.spec.ts:242](../tests/api/users/create-user.spec.ts#L242) |
+| acesso administrativo | deve recusar sem cadastrar quando não há token | regressão | sim | [create-user.spec.ts:254](../tests/api/users/create-user.spec.ts#L254) |
 
 ### Gestão de usuários — SCRUM-14
 
@@ -99,9 +109,10 @@
 | credenciais inválidas | deve recusar com a mesma mensagem quando o e-mail não está cadastrado | regressão | sim | [login.spec.ts:39](../tests/api/auth/login.spec.ts#L39) |
 | credenciais inválidas | deve recusar o acesso quando a senha tem 5 dígitos | regressão | sim | [login.spec.ts:50](../tests/api/auth/login.spec.ts#L50) |
 | credenciais inválidas | deve recusar o acesso quando a senha tem 7 dígitos | regressão | sim | [login.spec.ts:50](../tests/api/auth/login.spec.ts#L50) |
-| campos obrigatórios | deve indicar o campo obrigatório quando falta o e-mail | regressão |  | [login.spec.ts:72](../tests/api/auth/login.spec.ts#L72) |
-| campos obrigatórios | deve indicar o campo obrigatório quando falta a senha | regressão |  | [login.spec.ts:72](../tests/api/auth/login.spec.ts#L72) |
-| usuário inativo | deve recusar com conta inativa e sem token quando o usuário está inativo | regressão | sim | [login.spec.ts:88](../tests/api/auth/login.spec.ts#L88) |
+| credenciais inválidas | deve recusar o acesso quando a senha tem 6 caracteres com letra | regressão | sim | [login.spec.ts:62](../tests/api/auth/login.spec.ts#L62) |
+| campos obrigatórios | deve indicar o campo obrigatório quando falta o e-mail | regressão |  | [login.spec.ts:82](../tests/api/auth/login.spec.ts#L82) |
+| campos obrigatórios | deve indicar o campo obrigatório quando falta a senha | regressão |  | [login.spec.ts:82](../tests/api/auth/login.spec.ts#L82) |
+| usuário inativo | deve recusar com conta inativa e sem token quando o usuário está inativo | regressão | sim | [login.spec.ts:98](../tests/api/auth/login.spec.ts#L98) |
 
 ### Paginação de medicamentos — SCRUM-33
 

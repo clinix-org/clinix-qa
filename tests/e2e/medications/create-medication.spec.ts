@@ -188,8 +188,29 @@ test.describe(
           `Medicamento ${data.medicationName} (comprimido, 500 mg) cadastrado com sucesso.`,
         );
         await expect(screen.dialog).toBeHidden();
+        // Opção A do responsável (2026-11-29): a tela abre na última página, que muda quando
+        // outros testes cadastram em paralelo; o item é localizado pela busca. A regra de abrir
+        // a última página (RNI06) tem teste próprio, com a listagem controlada.
+        await screen.search.fill(data.medicationName);
         await expect(screen.rowWithName(data.medicationName)).toBeVisible();
         expect(await medications.countByName(data.medicationName)).toBe(1);
+      },
+    );
+
+    test(
+      'deve preservar o valor decimal quando o ADMIN digita 500,5 na dosagem',
+      // Defeito aberto: o cartão do README mostra a falha como conhecida. Remover ao corrigir.
+      // O esperado (aceitar a vírgula ou recusar com aviso) é do DEV/PO; o oráculo é não virar 5005.
+      { tag: '@regression', annotation: { type: 'defect', description: 'Jira SCRUM-48' } },
+      async ({ medicationsPage: screen }) => {
+        await screen.createButton.click();
+
+        await screen.dosage.pressSequentially('500,5');
+
+        await expect(
+          screen.dosage,
+          'a vírgula decimal não pode multiplicar a dosagem por 10',
+        ).not.toHaveValue('5005');
       },
     );
 

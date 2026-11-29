@@ -24,6 +24,7 @@ Plano aprovado pelo responsável em 2026-11-26 (API e UI). Testado contra backen
 | [x] | Deve aceitar no máximo 200 caracteres quando o nome digitado passa do limite | Limite (máximo) | UI | regression/noturno |
 | [x] | Deve aceitar o valor no campo quando a dosagem tem: 12 dígitos inteiros; 6 casas decimais | Limite (máximo) | UI (2) | regression/noturno |
 | [x] | Deve alertar e não enviar quando a dosagem tem: 13 dígitos inteiros; 7 casas decimais | Limite (máximo) | UI (2) | regression/noturno |
+| [ ] | Deve preservar o valor decimal quando o ADMIN digita 500,5 na dosagem | Error guessing | UI | regression/noturno — **falha** (Jira SCRUM-48: vira 5005) |
 | [x] | Deve recusar sem alterar quando o USER (403) ou sem token (401) tenta editar um medicamento (SCRUM-23 RN01) | Estados | API (2) | regression/noturno |
 | [x] | Deve recusar sem excluir quando o USER (403) ou sem token (401) tenta excluir um medicamento (SCRUM-25) | Estados | API (2) | regression/noturno |
 | [x] | Deve exibir sucesso e mostrar o medicamento na lista quando todos os campos são válidos | Partição | UI | smoke/PR |
@@ -35,11 +36,11 @@ Fora do escopo: edição e exclusão (existem na API, sem história; o DELETE s�
 Exploratório: feito em 2026-11-28 (link acima); restam: vários princípios ativos (até 30), dosagem com vírgula e 6 casas, nome com acento/caixa/espaços, duplo clique em Cadastrar, teclado, nome longo no toast.
 Limites máximos (2026-11-28): oráculo é o código (`@Size`, `@Digits` e colunas do banco), a confirmar na história. Prova de falha em cópias temporárias do backend no PostgreSQL local: limites +1 e lista vazia aceita reprovaram exatamente os 5 testes de recusa daqui e o do nome do usuário; limites −1 reprovaram exatamente os 3 de aceite daqui e o do nome do usuário.
 Prova de falha (2026-11-28, cópias temporárias): backend sem `@PreAuthorize` em editar/excluir reprovou os 2 testes do USER (os de sem token seguem barrados pelo filtro de segurança); frontend sem `maxLength`, com máximo e casas maiores reprovou nome 200, 13 dígitos e 7 casas; com máximo de 11 dígitos e 5 casas reprovou os 2 de aceite. A dosagem de 6 casas usa 1.123456, porque o navegador conta o passo a partir do mínimo (0.000001 sempre seria válido).
-Exploratório (2026-11-28): ver `../exploratory/2026-11-28-medications.md`.
+Exploratório (2026-11-28): ver `../exploratory/2026-11-28-medications.md`; achados confirmados pelo responsável viraram os bugs Jira SCRUM-48 (vírgula) e SCRUM-49 (categoria). Prova (2026-11-29): numa cópia do frontend com os dois corrigidos, os testes deles passaram.
 Observações (baixa severidade, fora dos critérios):
 - O 401 sem token não traz `requestId`, e o texto diz "Sessão expirada ou inválido." (concordância). Já existia antes da SCRUM-21.
 - `createdAt` do POST tem nanossegundos; o valor persistido no PostgreSQL tem microssegundos. O instante coincide em milissegundos.
-- Rota inexistente na API devolve 500 `INTERNAL_ERROR` em vez de 404 (visto na CI contra a `develop` e na branch da história). Já existia antes da SCRUM-21. Bug: Jira SCRUM-45 (migrado do Qase CLINIX-2 em 2026-11-28).
+- Rota inexistente na API devolve 500 `INTERNAL_ERROR` em vez de 404 (visto na CI contra a `develop` e na branch da história). Já existia antes da SCRUM-21. Bug: Jira SCRUM-45 (migrado do Qase CLINIX-2 em 2026-11-28); teste "deve responder 404 quando a rota não existe" (`tests/api/health.spec.ts`) falha marcado com ele e passou numa cópia do backend com o 404 tratado.
 - A `develop` do frontend tem um botão decorativo "Novo medicamento", visível a todos e sem ação. O teste exige o texto exato da história para não aceitá-lo.
 Riscos restantes / dúvidas (para o PO):
 - Duplicidade: a história usa nome + dosagem + unidade; o código também compara o **nome do princípio ativo** (mesmo nome comercial, 500 mg, princípio ativo diferente = permitido). Qual vale?

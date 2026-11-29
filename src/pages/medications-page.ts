@@ -77,6 +77,10 @@ export class MedicationsPage {
     return this.table.getByRole('row').filter({ hasText: name });
   }
 
+  categoryOf(name: string) {
+    return this.rowWithName(name).getByTestId('medications-cell-category');
+  }
+
   /** Preenche o formulário; um campo com `undefined` fica vazio. */
   async fill(data: Partial<MedicationPayload>) {
     const ingredient = data.activeIngredient?.[0];

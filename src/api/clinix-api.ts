@@ -56,6 +56,11 @@ export class ClinixApi {
     return this.request.delete(`/medications/${id}`, { headers: auth(token) });
   }
 
+  /** GET em qualquer caminho autenticado (ex.: rota inexistente). */
+  getPath(token: string | null, path: string) {
+    return this.request.get(path, { headers: auth(token) });
+  }
+
   /** GET /auth/me com um token qualquer (inclusive adulterado). */
   me(token: string | null) {
     return this.request.get('/auth/me', { headers: auth(token) });

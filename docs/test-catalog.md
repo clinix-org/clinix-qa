@@ -5,10 +5,10 @@
 
 | Tipo | Casos | Smoke (PR) | Críticos |
 |---|---|---|---|
-| API | 112 | 10 | 47 |
-| Interface web (UI) | 56 | 8 | 18 |
+| API | 113 | 10 | 47 |
+| Interface web (UI) | 59 | 8 | 19 |
 | Desempenho (k6) | 0 | 0 | 0 |
-| **Total** | **168** | **18** | **65** |
+| **Total** | **172** | **18** | **66** |
 
 ## API
 
@@ -172,7 +172,8 @@
 
 | Grupo | Caso | Suíte | Crítico | Código |
 |---|---|---|---|---|
-| Disponibilidade da API | deve informar status UP quando o backend está disponível | smoke + regressão |  | [health.spec.ts:7](../tests/api/health.spec.ts#L7) |
+| Disponibilidade da API | deve informar status UP quando o backend está disponível | smoke + regressão |  | [health.spec.ts:8](../tests/api/health.spec.ts#L8) |
+| Disponibilidade da API › rota inexistente | deve responder 404 quando a rota não existe | regressão |  | [health.spec.ts:21](../tests/api/health.spec.ts#L21) |
 
 ## Interface web (UI)
 
@@ -191,7 +192,8 @@
 | formulário | deve alertar e não enviar quando a dosagem tem 7 casas decimais | regressão |  | [create-medication.spec.ts:121](../tests/e2e/medications/create-medication.spec.ts#L121) |
 | formulário | deve alertar e não enviar quando a dosagem é zero | regressão |  | [create-medication.spec.ts:141](../tests/e2e/medications/create-medication.spec.ts#L141) |
 | salvar | deve exibir sucesso e mostrar o medicamento na lista quando todos os campos são válidos | smoke + regressão | sim | [create-medication.spec.ts:172](../tests/e2e/medications/create-medication.spec.ts#L172) |
-| salvar | deve exibir "Medicamento já cadastrado." quando o medicamento já existe | regressão | sim | [create-medication.spec.ts:196](../tests/e2e/medications/create-medication.spec.ts#L196) |
+| salvar | deve preservar o valor decimal quando o ADMIN digita 500,5 na dosagem | regressão | sim | [create-medication.spec.ts:200](../tests/e2e/medications/create-medication.spec.ts#L200) |
+| salvar | deve exibir "Medicamento já cadastrado." quando o medicamento já existe | regressão | sim | [create-medication.spec.ts:217](../tests/e2e/medications/create-medication.spec.ts#L217) |
 
 ### Cadastro de usuários — SCRUM-15
 
@@ -228,6 +230,12 @@
 | exclusão na tela | deve pedir confirmação e manter o usuário quando o ADMIN cancela a exclusão | regressão | sim | [manage-users.spec.ts:61](../tests/e2e/users/manage-users.spec.ts#L61) |
 | exclusão na tela | deve remover o usuário da lista quando o ADMIN confirma a exclusão | regressão | sim | [manage-users.spec.ts:83](../tests/e2e/users/manage-users.spec.ts#L83) |
 
+### Lista de medicamentos — SCRUM-24
+
+| Grupo | Caso | Suíte | Crítico | Código |
+|---|---|---|---|---|
+| colunas | deve exibir a categoria cadastrada quando o medicamento aparece na lista | regressão |  | [list-medications.spec.ts:263](../tests/e2e/medications/list-medications.spec.ts#L263) |
+
 ### Login — SCRUM-1
 
 | Grupo | Caso | Suíte | Crítico | Código |
@@ -252,14 +260,15 @@
 
 | Grupo | Caso | Suíte | Crítico | Código |
 |---|---|---|---|---|
-| navegação | deve mostrar 10 medicamentos, o total e a página 1 destacada quando a lista abre com 12 resultados | smoke + regressão |  | [list-medications.spec.ts:16](../tests/e2e/medications/list-medications.spec.ts#L16) |
-| navegação | deve mostrar a página seguinte e voltar à anterior quando uso Próxima e Anterior | regressão |  | [list-medications.spec.ts:32](../tests/e2e/medications/list-medications.spec.ts#L32) |
-| navegação | deve desabilitar Anterior na primeira página e Próxima na última quando há 2 páginas | regressão |  | [list-medications.spec.ts:53](../tests/e2e/medications/list-medications.spec.ts#L53) |
-| navegação | deve ir à página clicada e mostrar só a primeira, a vizinha e a última quando há 5 páginas | regressão |  | [list-medications.spec.ts:73](../tests/e2e/medications/list-medications.spec.ts#L73) |
-| mudança de filtro | deve voltar à página 1 e mostrar os 12 itens quando mudo para 20 itens por página | regressão |  | [list-medications.spec.ts:104](../tests/e2e/medications/list-medications.spec.ts#L104) |
-| mudança de filtro | deve voltar à página 1 e atualizar o total quando a busca muda estando na página 2 | regressão |  | [list-medications.spec.ts:121](../tests/e2e/medications/list-medications.spec.ts#L121) |
-| estados da lista | deve mostrar "Nenhum medicamento encontrado.", 0 resultados e a navegação desabilitada quando a busca não encontra nada | regressão |  | [list-medications.spec.ts:149](../tests/e2e/medications/list-medications.spec.ts#L149) |
-| estados da lista | deve mostrar a mensagem de erro da API quando a listagem falha | regressão |  | [list-medications.spec.ts:161](../tests/e2e/medications/list-medications.spec.ts#L161) |
+| navegação | deve mostrar 10 medicamentos, o total e a página 1 destacada quando a lista abre com 12 resultados | smoke + regressão |  | [list-medications.spec.ts:17](../tests/e2e/medications/list-medications.spec.ts#L17) |
+| navegação | deve mostrar a página seguinte e voltar à anterior quando uso Próxima e Anterior | regressão |  | [list-medications.spec.ts:33](../tests/e2e/medications/list-medications.spec.ts#L33) |
+| navegação | deve desabilitar Anterior na primeira página e Próxima na última quando há 2 páginas | regressão |  | [list-medications.spec.ts:54](../tests/e2e/medications/list-medications.spec.ts#L54) |
+| navegação | deve ir à página clicada e mostrar só a primeira, a vizinha e a última quando há 5 páginas | regressão |  | [list-medications.spec.ts:74](../tests/e2e/medications/list-medications.spec.ts#L74) |
+| mudança de filtro | deve voltar à página 1 e mostrar os 12 itens quando mudo para 20 itens por página | regressão |  | [list-medications.spec.ts:105](../tests/e2e/medications/list-medications.spec.ts#L105) |
+| mudança de filtro | deve voltar à página 1 e atualizar o total quando a busca muda estando na página 2 | regressão |  | [list-medications.spec.ts:122](../tests/e2e/medications/list-medications.spec.ts#L122) |
+| estados da lista | deve mostrar "Nenhum medicamento encontrado.", 0 resultados e a navegação desabilitada quando a busca não encontra nada | regressão |  | [list-medications.spec.ts:150](../tests/e2e/medications/list-medications.spec.ts#L150) |
+| estados da lista | deve mostrar a mensagem de erro da API quando a listagem falha | regressão |  | [list-medications.spec.ts:162](../tests/e2e/medications/list-medications.spec.ts#L162) |
+| após o cadastro | deve limpar a busca e abrir a última página quando o cadastro é concluído | regressão |  | [list-medications.spec.ts:229](../tests/e2e/medications/list-medications.spec.ts#L229) |
 
 ### Ambiente
 

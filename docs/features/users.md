@@ -22,7 +22,7 @@ Decisões do responsável (2026-11-27), que substituem o texto das histórias at
 | [x] | Deve exibir sucesso e mostrar o usuário na lista quando o ADMIN preenche dados válidos | Partição | UI | smoke/PR |
 | [x] | Deve alertar e não enviar quando um campo obrigatório está vazio | Partição | UI | regression/noturno |
 | [x] | Deve exibir "As senhas precisam ser iguais." e não enviar quando a confirmação é diferente | Partição | UI | regression/noturno |
-| [ ] | Deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente | Tabela de decisão | UI | regression/noturno — **falha**: bloqueia, mas não mostra mensagem (Jira SCRUM-44, migrado do Jira SCRUM-44 em 2026-11-28) |
+| [ ] | Deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente | Tabela de decisão | UI | regression/noturno — **falha**: bloqueia, mas não mostra mensagem (Jira SCRUM-44, migrado do Qase CLINIX-7 em 2026-11-28) |
 
 ## SCRUM-14 — Listar os usuários (Dashboard)
 | OK | Comportamento esperado | Técnica | Onde | Suíte/CI |

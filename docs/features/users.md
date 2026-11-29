@@ -22,7 +22,7 @@ Decisões do responsável (2026-11-27), que substituem o texto das histórias at
 | [x] | Deve exibir sucesso e mostrar o usuário na lista quando o ADMIN preenche dados válidos | Partição | UI | smoke/PR |
 | [x] | Deve alertar e não enviar quando um campo obrigatório está vazio | Partição | UI | regression/noturno |
 | [x] | Deve exibir "As senhas precisam ser iguais." e não enviar quando a confirmação é diferente | Partição | UI | regression/noturno |
-| [ ] | Deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente | Tabela de decisão | UI | regression/noturno — **falha**: bloqueia, mas não mostra mensagem (Qase CLINIX-7) |
+| [ ] | Deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente | Tabela de decisão | UI | regression/noturno — **falha**: bloqueia, mas não mostra mensagem (Jira SCRUM-44, migrado do Jira SCRUM-44 em 2026-11-28) |
 
 ## SCRUM-14 — Listar os usuários (Dashboard)
 | OK | Comportamento esperado | Técnica | Onde | Suíte/CI |
@@ -73,4 +73,4 @@ Observações (baixa severidade):
 - Com a exclusão física, o log do sistema (confirmado no PostgreSQL local) guarda o e-mail do usuário excluído no texto do registro ("Usuario excluido: <e-mail>"). O histórico fica preservado, mas o dado pessoal continua no banco: ponto para o PO avaliar com a LGPD.
 - O ícone de excluir fica desabilitado para todos os administradores, não só para o próprio usuário; a API permite excluir outro ADMIN.
 Riscos restantes / dúvidas: ver o texto para PO e DEV entregue em 2026-11-27.
-Veredito proposto: BLOQUEADO — 2026-11-27, backend `7522778`, frontend `ef2ad24`; 53/54 testes da gestão de usuários passaram (37/37 API, 16/17 UI; 2 do log incluídos no mesmo dia). O bloqueio vem do e-mail duplicado sem mensagem na tela (critério de aceite da SCRUM-15, Qase CLINIX-7). As demais divergências com o texto das histórias foram resolvidas pelas decisões do responsável acima; as histórias precisam ser atualizadas pelo PO. Ver `../test-runs/2026-11-27-scrum-20-user-management.md`.
+Veredito proposto: BLOQUEADO — 2026-11-27, backend `7522778`, frontend `ef2ad24`; 53/54 testes da gestão de usuários passaram (37/37 API, 16/17 UI; 2 do log incluídos no mesmo dia). O bloqueio vem do e-mail duplicado sem mensagem na tela (critério de aceite da SCRUM-15, Jira SCRUM-44). As demais divergências com o texto das histórias foram resolvidas pelas decisões do responsável acima; as histórias precisam ser atualizadas pelo PO. Ver `../test-runs/2026-11-27-scrum-20-user-management.md`.

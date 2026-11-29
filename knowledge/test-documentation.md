@@ -21,6 +21,7 @@ Defeitos: Bug no Jira (seção "Jira"). O Qase fica só com casos e execuções.
 - **Proteção (decisão do responsável em 2026-11-28):** o agente **nunca exclui** card e **nunca altera** o que já existe no Jira (texto, campos, status, sprint, vínculos, comentários de outros) sem OK explícito para aquela ação. Ler é livre.
 - Antes de pedir o OK de uma alteração, avisar o que pode se perder ou atrapalhar PO e DEV: história em sprint ativa (quadro rodando), card em andamento, critério de aceite que muda o resultado esperado dos testes. Guardar o texto anterior em `/mnt/NAS/qa/clinix/jira-backup/AAAA-MM-DD/` (fora do repositório) antes de alterar.
 - **Bug curto:** o início do card responde em poucas linhas o que o DEV precisa (onde, o que acontece, o que deveria acontecer, como reproduzir). Detalhes, causa provável e evidências ficam depois, numa seção "Detalhes". Meta: metade do tamanho do SCRUM-43.
+- **Evidência marcada (decisão do responsável em 2026-11-29):** sempre que possível, o print marca em vermelho (moldura de 3px, `#d32f2f`) o campo, a célula ou a coluna onde o defeito aparece, com recorte só da área relevante. Quando ajudar, mostra o certo e o errado lado a lado (ex.: SCRUM-48: "5.005 mg" digitado com vírgula × "500,5 mg" digitado com ponto) e usa massa com nome que explica o caso (ex.: "QA SCRUM-49 cadastrado como Analgésico"). Arquivo `scrum-<n>-<o-que-mostra>.png`. A massa criada para o print é apagada ao final. Ao trocar a imagem de um card: guardar a antiga no backup, excluí-la só com OK e ajustar a linha "Evidência" da descrição para dizer o que o print mostra.
 - Quadro "SCRUM board" (lido em 2026-11-28): colunas To Do, In Progress, Em teste, Revisão (status "Em revisão") e Done. Card criado fica em "Tarefas pendentes", fora de sprint (backlog). Mover de coluna ou colocar numa sprint é alteração: só com OK.
 
 ## Histórias do Jira (padrão de escrita) — aprovado em 2026-11-28
@@ -86,7 +87,7 @@ Veredito: LIBERADO | BLOQUEADO — data, SHA backend, SHA frontend, link da exec
 `[x]` significa implementado e executado com sucesso no SHA registrado. Nunca marcar por leitura de código.
 
 ## Defect template
-Título (onde + o que + condição) · ambiente/SHA · passos mínimos · esperado e **fonte** · obtido · evidência mascarada · `requestId` · severidade · reprodutibilidade · sugestão de correção (quando cabível).
+Título (onde + o que + condição) · ambiente/SHA · passos mínimos · esperado e **fonte** · obtido · evidência mascarada e marcada em vermelho (seção "Jira") · `requestId` · severidade · reprodutibilidade · sugestão de correção (quando cabível).
 Antes de reportar: reproduzir 2 vezes e separar produto, teste, ambiente e massa.
 
 **Sugestão de correção:** incluir **sempre** (pedido do responsável em 2026-11-28), em seção própria, marcada como "Sugestão do QA — a confirmar": o comportamento esperado e, quando houver texto na tela, a mensagem sugerida.

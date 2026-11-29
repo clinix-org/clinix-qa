@@ -13,7 +13,7 @@ Defeitos: Bug no Jira (seção "Jira"). O Qase fica só com casos e execuções.
 - **Fluxo:** o agente avisa o responsável (história, critério, esperado, obtido, severidade e rascunho) → o responsável **confirma que é bug** e dá OK → o agente procura duplicado, cria o card e devolve o link → o responsável revisa no Jira e confirma → o agente marca o teste (`Jira SCRUM-n`) e atualiza checklist e `test-runs/`. Um OK por card.
 - **Não vira card:** acento, erro de digitação, texto e ajuste visual simples. O agente informa o responsável, que avisa o DEV.
 - Vários problemas da mesma causa ou do mesmo fluxo vão em **um card só**, em tabela (situação, esperado, obtido).
-- **Campos:** tipo Bug; pai = épico da história; vínculo **Blocks** com a história quando quebra critério de aceite (`Relates` para ponto menor); prioridade pela severidade; rótulos `qa` e `qa-ia`; print anexado (vídeo e trace por link da CI: o Free tem 2 GB no total). Rodapé: "Registrado pelo agente de QA (<modelo real da sessão>, Anthropic, via Claude Code) e aprovado pelo QA responsável <nome>." O nome do responsável vai só no Jira (privado), nunca no repositório.
+- **Campos:** tipo Bug; pai = épico da história; vínculo **Blocks** com a história quando quebra critério de aceite (`Relates` para ponto menor); prioridade pela severidade; rótulos `qa` e `qa-ia`; print anexado (vídeo e trace por link da CI: o Free tem 2 GB no total). Rodapé fixo: "Registrado pelo agente de QA (Claude, IA) e aprovado pelo responsável de QA." Sem nome de pessoa nem modelo (decisão do responsável em 2026-11-28, por LGPD).
 - **Conteúdo:** modelo da seção "Defect template", com sugestão de correção e mensagem sugerida para a tela sempre que houver.
 - **Acesso:** API REST v3 com o token do responsável (nome `clinix-qa-claude`, **expira em 2027-11-28**), guardado no chaveiro do sistema: `secret-tool lookup service jira-clinix account site|email|token`. Nunca em arquivo, log, diff ou saída. Erro 401 em todas as chamadas perto dessa data = token expirado: avisar o responsável para criar outro e regravar só o `token`.
 - **Técnica (verificado em 2026-11-28):** projeto `SCRUM` (team-managed), Bug = tipo `10007`; descrição em ADF; o vínculo vai na criação em `update.issuelinks` com `outwardIssue` = história (o card "blocks" a história); anexo por `POST /issue/{key}/attachments` com `X-Atlassian-Token: no-check`. Duplicado: JQL `project = SCRUM AND issuetype = Bug AND text ~ "<termo>"`.
@@ -22,6 +22,18 @@ Defeitos: Bug no Jira (seção "Jira"). O Qase fica só com casos e execuções.
 - Antes de pedir o OK de uma alteração, avisar o que pode se perder ou atrapalhar PO e DEV: história em sprint ativa (quadro rodando), card em andamento, critério de aceite que muda o resultado esperado dos testes. Guardar o texto anterior em `/mnt/NAS/qa/clinix/jira-backup/AAAA-MM-DD/` (fora do repositório) antes de alterar.
 - **Bug curto:** o início do card responde em poucas linhas o que o DEV precisa (onde, o que acontece, o que deveria acontecer, como reproduzir). Detalhes, causa provável e evidências ficam depois, numa seção "Detalhes". Meta: metade do tamanho do SCRUM-43.
 - Quadro "SCRUM board" (lido em 2026-11-28): colunas To Do, In Progress, Em teste, Revisão (status "Em revisão") e Done. Card criado fica em "Tarefas pendentes", fora de sprint (backlog). Mover de coluna ou colocar numa sprint é alteração: só com OK.
+
+## Histórias do Jira (padrão de escrita) — aprovado em 2026-11-28
+Referência: SCRUM-1 reescrita. Base: guia de histórias e critérios da Atlassian, INVEST (Bill Wake) e Dado/Quando/Então (Dan North).
+- **Título:** a funcionalidade inteira, não um cenário (ex.: "Login com e-mail e senha").
+- **COMO / QUERO / PARA**, uma linha cada: papel real do Clinix (colaborador, administrador), a necessidade (não a tela nem o botão) e o benefício.
+- **Regras de negócio** numeradas (RN01…): curtas, uma regra por linha, sem repetir a mesma regra em outra seção.
+- **Critérios de aceite** numerados (CA01…), cada um com resultado de passou/falhou. Com condição, usar **Dado / Quando / Então**; mensagens da tela entre aspas, com o texto exato.
+- **Fora do escopo:** uma linha.
+- **Decisão pendente do PO:** marcada em itálico junto ao item; nenhuma deve sobrar quando a história entra na sprint.
+- Não entra: contexto longo, detalhe de implementação, lista de perguntas solta, texto repetido. Detalhe técnico indispensável (contrato de API) vai numa seção curta "Notas técnicas".
+- INVEST como checklist: independente, negociável, valiosa, estimável, pequena e testável. História grande demais: sugerir divisão.
+- O agente só **propõe** o texto; alterar a história no Jira exige OK (seção "Jira"), backup do texto anterior e aviso se a história está numa sprint ativa.
 
 ## k6 scripts
 O catálogo lê o cabeçalho de cada script em `performance/` (pastas `lib/` são ignoradas). Um `// case:` por caso, no mesmo padrão "deve X quando Y":

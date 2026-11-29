@@ -1,5 +1,6 @@
 import { test, expect } from '../../../src/fixtures/test.ts';
 import { getUser, newUser } from '../../../src/data/users.ts';
+import { EMAIL_PREFIX } from '../../../src/data/source-tag.ts';
 import { apiErrorSchema, loginResponseSchema } from '../../../src/schemas/auth.ts';
 
 const story = { type: 'story', description: 'SCRUM-1' };
@@ -123,7 +124,7 @@ test.describe(
       { annotation: { type: 'defect', description: 'Jira SCRUM-46' } },
       async ({ api, users }) => {
         const data = newUser();
-        const typedAtSignUp = data.usuario.replace('qa.tmp', 'QA.Tmp');
+        const typedAtSignUp = data.usuario.replace(EMAIL_PREFIX, 'QA.PW.');
         await users.seed({ ...data, usuario: typedAtSignUp });
 
         const response = await api.login(typedAtSignUp, data.senha);

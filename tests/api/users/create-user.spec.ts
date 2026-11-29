@@ -1,5 +1,6 @@
 import { test, expect } from '../../../src/fixtures/test.ts';
 import { getUser, newUser } from '../../../src/data/users.ts';
+import { EMAIL_PREFIX } from '../../../src/data/source-tag.ts';
 import { apiErrorSchema } from '../../../src/schemas/auth.ts';
 import { serverInstant, userSchema } from '../../../src/schemas/users.ts';
 
@@ -211,7 +212,7 @@ test.describe(
       { condition: 'idêntico', toEmail: (email: string) => email },
       {
         condition: 'com letras maiúsculas',
-        toEmail: (email: string) => email.replace('qa.tmp', 'QA.Tmp'),
+        toEmail: (email: string) => email.replace(EMAIL_PREFIX, 'QA.PW.'),
       },
     ];
     for (const { condition, toEmail } of variants) {

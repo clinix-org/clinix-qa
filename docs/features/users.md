@@ -15,6 +15,7 @@ Decisões do responsável (2026-11-27), que substituem o texto das histórias at
 | [x] | Deve recusar e indicar o campo quando falta: o nome; o e-mail; a senha; o perfil | Partição | API (4) | regression/noturno |
 | [x] | Deve recusar quando o e-mail: não pertence ao domínio @clinix.com; não tem formato válido | Partição | API (2) | regression/noturno |
 | [x] | Deve recusar quando a senha: tem 5 dígitos; tem 7 dígitos; tem letra | Limite | API (3) | regression/noturno |
+| [x] | Deve cadastrar quando o nome tem o máximo de 255 caracteres; deve recusar quando tem 256 | Limite (máximo) | API (2) | regression/noturno |
 | [x] | Deve retornar 409 com mensagem e manter um só cadastro quando o e-mail já existe: idêntico; com letras maiúsculas | Tabela de decisão | API (2) | regression/noturno |
 | [x] | Deve recusar sem cadastrar quando: o USER tenta cadastrar (403); não há token (401) | Estados | API (2) | regression/noturno |
 | [x] | Deve apresentar Nome, E-mail, Senha, Confirmação de senha e Perfil obrigatórios quando o formulário abre | Partição | UI | regression/noturno |

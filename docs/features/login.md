@@ -14,13 +14,15 @@ Risco: Alto | Base: critérios da SCRUM-1 (texto do Jira relido em 2026-11-28) e
 | [x] | Deve retornar token aceito em /auth/me quando as credenciais são válidas | Partição | API | smoke/PR |
 | [x] | Deve recusar com a mesma mensagem quando: a senha está incorreta; o e-mail não está cadastrado | Partição | API (2) | regression/noturno |
 | [x] | Deve recusar o acesso quando a senha tem 5 ou 7 dígitos | Limite | API (2) | regression/noturno |
+| [x] | Deve recusar o acesso quando a senha tem 6 caracteres com letra | Partição | API | regression/noturno |
 | [x] | Deve indicar o campo obrigatório quando falta o e-mail ou a senha | Partição | API (2) | regression/noturno |
 | [ ] | Deve recusar com conta inativa e sem token quando o usuário está inativo | Estados | API | regression/noturno — **falha** (Jira SCRUM-43) |
 
 Fora do escopo: cadastro, recuperação de senha e auditoria (história); carga (k6, depois).
 Exploratório: não realizado.
 Ajuste em 2026-11-27: o teste de UI do inativo passou a exigir que a mensagem fale em conta inativa (`/inativ/i`). Desde o frontend `164fde0` (PR #8), a tela mostra "Não foi possível entrar agora. Tente novamente." para todo erro diferente de 401, e o teste antigo, que só exigia um alerta visível, passava sem o defeito estar corrigido. Prova: reprova com a mensagem genérica e passa numa cópia do frontend com a mensagem de conta inativa.
-Lacunas de valor limite (2026-11-28): na tela, a senha só exige 6 caracteres ou mais; com 7 dígitos ou com letras o botão fica habilitado e a recusa vem da API (401). Falta o teste de UI do lado máximo e o de API com letras; decidir com o responsável se a tela deve bloquear antes do envio.
+Senha (2026-11-28): a regra é exatamente 6 dígitos numéricos (SCRUM-1 RN02, confirmado pelo responsável). Na API, 5, 7 dígitos e letra são recusados com 401; o teste com letra não distingue a regra de uma senha errada, por isso não há prova de falha por adulteração (ele protege contra erro interno ou aceite indevido).
+Lacuna de valor limite na tela: o campo aceita 7 dígitos ou letras e o botão fica habilitado; a recusa vem da API. Decisão pendente do PO no CA03 da SCRUM-1; o teste de UI do lado máximo depende dela.
 Defeito: Jira SCRUM-43 (bloqueia a SCRUM-1; migrado do Qase CLINIX-1 em 2026-11-28).
 Defeito: Jira SCRUM-46 (2026-11-28): usuário cadastrado com maiúscula no e-mail não entra digitando o e-mail como cadastrou (o cadastro grava em minúsculas; o login não normaliza). Sem teste automatizado ainda.
 História reescrita no Jira em 2026-11-28 (aprovada pelo responsável): RN01–RN05 e CA01–CA08; backup do texto anterior fora do repositório.

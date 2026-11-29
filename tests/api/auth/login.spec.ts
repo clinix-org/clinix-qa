@@ -57,6 +57,16 @@ test.describe(
         expect(apiErrorSchema.parse(await response.json()).code).toBe('AUTH_UNAUTHORIZED');
       });
     }
+
+    // Regra da SCRUM-1: exatamente 6 dígitos numéricos; letra no lugar de um dígito é recusada.
+    test('deve recusar o acesso quando a senha tem 6 caracteres com letra', async ({ api }) => {
+      const user = getUser('user');
+
+      const response = await api.login(user.usuario, '12a456');
+
+      expect(response.status()).toBe(401);
+      expect(apiErrorSchema.parse(await response.json()).code).toBe('AUTH_UNAUTHORIZED');
+    });
   },
 );
 

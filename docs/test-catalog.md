@@ -186,14 +186,14 @@
 | formulário | deve apresentar os campos obrigatórios e as listas de opções quando o formulário abre | regressão |  | [create-medication.spec.ts:50](../tests/e2e/medications/create-medication.spec.ts#L50) |
 | formulário | deve alertar e não enviar quando há campo obrigatório vazio | regressão |  | [create-medication.spec.ts:71](../tests/e2e/medications/create-medication.spec.ts#L71) |
 | formulário | deve aceitar no máximo 200 caracteres quando o nome digitado passa do limite | regressão |  | [create-medication.spec.ts:90](../tests/e2e/medications/create-medication.spec.ts#L90) |
-| formulário | deve aceitar o valor no campo quando a dosagem tem 12 dígitos inteiros | regressão |  | [create-medication.spec.ts:103](../tests/e2e/medications/create-medication.spec.ts#L103) |
-| formulário | deve aceitar o valor no campo quando a dosagem tem 6 casas decimais | regressão |  | [create-medication.spec.ts:103](../tests/e2e/medications/create-medication.spec.ts#L103) |
-| formulário | deve alertar e não enviar quando a dosagem tem 13 dígitos inteiros | regressão |  | [create-medication.spec.ts:121](../tests/e2e/medications/create-medication.spec.ts#L121) |
-| formulário | deve alertar e não enviar quando a dosagem tem 7 casas decimais | regressão |  | [create-medication.spec.ts:121](../tests/e2e/medications/create-medication.spec.ts#L121) |
-| formulário | deve alertar e não enviar quando a dosagem é zero | regressão |  | [create-medication.spec.ts:141](../tests/e2e/medications/create-medication.spec.ts#L141) |
-| salvar | deve exibir sucesso e mostrar o medicamento na lista quando todos os campos são válidos | smoke + regressão | sim | [create-medication.spec.ts:172](../tests/e2e/medications/create-medication.spec.ts#L172) |
-| salvar | deve preservar o valor decimal quando o ADMIN digita 500,5 na dosagem | regressão | sim | [create-medication.spec.ts:200](../tests/e2e/medications/create-medication.spec.ts#L200) |
-| salvar | deve exibir "Medicamento já cadastrado." quando o medicamento já existe | regressão | sim | [create-medication.spec.ts:217](../tests/e2e/medications/create-medication.spec.ts#L217) |
+| formulário | deve aceitar o valor no campo quando a dosagem tem 12 dígitos inteiros | regressão |  | [create-medication.spec.ts:105](../tests/e2e/medications/create-medication.spec.ts#L105) |
+| formulário | deve aceitar o valor no campo quando a dosagem tem 6 casas decimais | regressão |  | [create-medication.spec.ts:105](../tests/e2e/medications/create-medication.spec.ts#L105) |
+| formulário | deve alertar e não enviar quando a dosagem tem 13 dígitos inteiros | regressão |  | [create-medication.spec.ts:133](../tests/e2e/medications/create-medication.spec.ts#L133) |
+| formulário | deve alertar e não enviar quando a dosagem tem 7 casas decimais | regressão |  | [create-medication.spec.ts:133](../tests/e2e/medications/create-medication.spec.ts#L133) |
+| formulário | deve alertar e não enviar quando a dosagem é zero | regressão |  | [create-medication.spec.ts:133](../tests/e2e/medications/create-medication.spec.ts#L133) |
+| salvar | deve exibir sucesso e mostrar o medicamento na lista quando todos os campos são válidos | smoke + regressão | sim | [create-medication.spec.ts:168](../tests/e2e/medications/create-medication.spec.ts#L168) |
+| salvar | deve preservar o valor decimal quando o ADMIN digita 500,5 na dosagem | regressão | sim | [create-medication.spec.ts:196](../tests/e2e/medications/create-medication.spec.ts#L196) |
+| salvar | deve exibir "Medicamento já cadastrado." quando o medicamento já existe | regressão | sim | [create-medication.spec.ts:218](../tests/e2e/medications/create-medication.spec.ts#L218) |
 
 ### Cadastro de usuários — SCRUM-15
 

@@ -16,6 +16,7 @@ export class MedicationsPage {
   readonly submit;
   readonly successMessage;
   readonly duplicateMessage;
+  readonly formError;
   readonly search;
   readonly rowNames;
   readonly emptyState;
@@ -44,6 +45,8 @@ export class MedicationsPage {
     // O texto do toast é dividido em vários elementos; o test id o reúne.
     this.successMessage = page.getByTestId('medications-success-toast-message');
     this.duplicateMessage = page.getByTestId('medications-duplicate-toast-message');
+    // Alerta da própria aplicação no formulário (role="alert"), exibido antes de enviar.
+    this.formError = this.dialog.getByTestId('medications-create-error');
     this.search = page.getByRole('searchbox', {
       name: 'Pesquisar por código, categoria ou descrição',
     });
@@ -81,12 +84,20 @@ export class MedicationsPage {
     return this.rowWithName(name).getByTestId('medications-cell-category');
   }
 
-  /** Preenche o formulário; um campo com `undefined` fica vazio. */
-  async fill(data: Partial<MedicationPayload>) {
+  dosageOf(name: string) {
+    return this.rowWithName(name).getByTestId('medications-cell-dosage');
+  }
+
+  /**
+   * Preenche o formulário; um campo com `undefined` fica vazio. `typedDosage` digita a dosagem
+   * tecla por tecla, como o usuário (ex.: "500,5"), no lugar do número de `data`.
+   */
+  async fill(data: Partial<MedicationPayload>, typedDosage?: string) {
     const ingredient = data.activeIngredient?.[0];
     if (data.medicationName !== undefined) await this.name.fill(data.medicationName);
     if (ingredient?.name !== undefined) await this.ingredient.fill(ingredient.name);
-    if (ingredient?.dosage !== undefined) await this.dosage.fill(String(ingredient.dosage));
+    if (typedDosage !== undefined) await this.dosage.pressSequentially(typedDosage);
+    else if (ingredient?.dosage !== undefined) await this.dosage.fill(String(ingredient.dosage));
     if (ingredient?.unitMeasurement !== undefined)
       await this.unit.selectOption(ingredient.unitMeasurement);
     if (data.category !== undefined) await this.category.selectOption(data.category);

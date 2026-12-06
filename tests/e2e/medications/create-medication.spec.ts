@@ -95,68 +95,64 @@ test.describe(
       await expect(form.name).toHaveValue('Q'.repeat(200));
     });
 
+    // Desde a correção do SCRUM-48 (frontend 04e733f) a dosagem é campo de texto: o navegador
+    // não valida mais limite nem passo; quem alerta é a própria aplicação, antes de enviar.
     const acceptedDosages = [
       { condition: 'tem 12 dígitos inteiros', dosage: '999999999999' },
-      { condition: 'tem 6 casas decimais', dosage: '1.123456' },
+      { condition: 'tem 6 casas decimais', dosage: '1,123456' },
     ];
     for (const { condition, dosage } of acceptedDosages) {
       test(`deve aceitar o valor no campo quando a dosagem ${condition}`, async ({
         medicationsPage: form,
-      }) => {
-        await form.dosage.fill(dosage);
-
-        expect(await form.dosage.evaluate((el: HTMLInputElement) => el.validity.valid)).toBe(true);
-      });
-    }
-
-    const outOfRangeDosages = [
-      {
-        condition: 'a dosagem tem 13 dígitos inteiros',
-        dosage: 9_999_999_999_999,
-        flag: 'rangeOverflow',
-      },
-      { condition: 'a dosagem tem 7 casas decimais', dosage: 0.0000001, flag: 'stepMismatch' },
-    ] as const;
-    for (const { condition, dosage, flag } of outOfRangeDosages) {
-      test(`deve alertar e não enviar quando ${condition}`, async ({
-        medicationsPage: form,
         medications,
       }) => {
-        const data = newMedication({
-          activeIngredient: [{ name: 'Princípio QA', dosage, unitMeasurement: 'mg' }],
-        });
+        const data = newMedication();
         medications.cleanupByName(data.medicationName);
-        await form.fill(data);
+        await form.fill(data, dosage);
 
         await form.submit.click();
 
-        expect(await form.dosage.evaluate((el: HTMLInputElement, f) => el.validity[f], flag)).toBe(
-          true,
-        );
+        await expect(form.successMessage).toBeVisible();
+        await expect(form.formError).toHaveCount(0);
+        expect(await medications.countByName(data.medicationName)).toBe(1);
+      });
+    }
+
+    // Mensagens do código (oráculo a confirmar na história: RN03 e RNI03 pedem alerta antes de salvar).
+    const LIMIT_ALERT = /12 dígitos inteiros e 6 decimais/;
+    const rejectedDosages = [
+      {
+        condition: 'a dosagem tem 13 dígitos inteiros',
+        dosage: '9999999999999',
+        alert: LIMIT_ALERT,
+      },
+      { condition: 'a dosagem tem 7 casas decimais', dosage: '0,0000001', alert: LIMIT_ALERT },
+      { condition: 'a dosagem é zero', dosage: '0', alert: /maior que zero/ },
+    ];
+    for (const { condition, dosage, alert } of rejectedDosages) {
+      test(`deve alertar e não enviar quando ${condition}`, async ({
+        page,
+        medicationsPage: form,
+        medications,
+      }) => {
+        const data = newMedication();
+        medications.cleanupByName(data.medicationName);
+        await form.fill(data, dosage);
+        // A API devolve a mesma mensagem: só a ausência do POST prova que a tela barrou antes.
+        const posts: string[] = [];
+        page.on('request', (r) => {
+          if (r.method() === 'POST' && r.url().includes('/medications')) posts.push(r.url());
+        });
+
+        await form.submit.click();
+
+        await expect(form.formError).toHaveText(alert);
+        expect(posts, 'a tela não pode enviar a dosagem inválida à API').toHaveLength(0);
+        await expect(form.dosage, 'o campo não remove caracteres em silêncio').toHaveValue(dosage);
         await expect(form.dialog).toBeVisible();
         expect(await medications.countByName(data.medicationName)).toBe(0);
       });
     }
-
-    test('deve alertar e não enviar quando a dosagem é zero', async ({
-      medicationsPage: form,
-      medications,
-    }) => {
-      const data = newMedication({
-        activeIngredient: [{ name: 'Princípio QA', dosage: 0, unitMeasurement: 'mg' }],
-      });
-      medications.cleanupByName(data.medicationName);
-      await form.fill(data);
-
-      await form.submit.click();
-
-      expect(await form.dosage.evaluate((el: HTMLInputElement) => el.validity.rangeUnderflow)).toBe(
-        true,
-      );
-      await expect(form.dosage).not.toHaveJSProperty('validationMessage', '');
-      await expect(form.dialog).toBeVisible();
-      expect(await medications.countByName(data.medicationName)).toBe(0);
-    });
   },
 );
 
@@ -199,18 +195,23 @@ test.describe(
 
     test(
       'deve preservar o valor decimal quando o ADMIN digita 500,5 na dosagem',
-      // Defeito aberto: o cartão do README mostra a falha como conhecida. Remover ao corrigir.
-      // O esperado (aceitar a vírgula ou recusar com aviso) é do DEV/PO; o oráculo é não virar 5005.
-      { tag: '@regression', annotation: { type: 'defect', description: 'Jira SCRUM-48' } },
-      async ({ medicationsPage: screen }) => {
+      // Regressão do Jira SCRUM-48 (corrigido no frontend 04e733f): 500,5 virava 5005 mg.
+      { tag: '@regression' },
+      async ({ medicationsPage: screen, medications }) => {
+        const data = newMedication();
+        medications.cleanupByName(data.medicationName);
         await screen.createButton.click();
+        await screen.fill(data, '500,5');
+        await expect(screen.dosage, 'a vírgula digitada permanece no campo').toHaveValue('500,5');
 
-        await screen.dosage.pressSequentially('500,5');
+        await screen.submit.click();
 
+        await expect(screen.successMessage).toContainText('500,5 mg');
+        await screen.search.fill(data.medicationName);
         await expect(
-          screen.dosage,
-          'a vírgula decimal não pode multiplicar a dosagem por 10',
-        ).not.toHaveValue('5005');
+          screen.dosageOf(data.medicationName),
+          'a lista mostra o valor gravado, não 5.005 mg',
+        ).toHaveText('500,5 mg');
       },
     );
 

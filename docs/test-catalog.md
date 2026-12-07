@@ -5,10 +5,10 @@
 
 | Tipo | Casos | Smoke (PR) | Críticos |
 |---|---|---|---|
-| API | 113 | 10 | 47 |
+| API | 131 | 11 | 55 |
 | Interface web (UI) | 59 | 8 | 19 |
 | Desempenho (k6) | 0 | 0 | 0 |
-| **Total** | **172** | **18** | **66** |
+| **Total** | **190** | **19** | **74** |
 
 ## API
 
@@ -75,6 +75,24 @@
 |---|---|---|---|---|
 | acesso administrativo | deve recusar a edição com 403 sem alterar quando quem pede é o USER | regressão | sim | [manage-medication-access.spec.ts:27](../tests/api/medications/manage-medication-access.spec.ts#L27) |
 | acesso administrativo | deve recusar a edição com 401 sem alterar quando não há token | regressão | sim | [manage-medication-access.spec.ts:27](../tests/api/medications/manage-medication-access.spec.ts#L27) |
+| edição válida | deve retornar 200 e gravar nome, categoria, apresentação e fabricante quando o ADMIN edita o medicamento | smoke + regressão | sim | [update-medication.spec.ts:25](../tests/api/medications/update-medication.spec.ts#L25) |
+| princípios ativos | deve gravar a nova composição quando o ADMIN muda só a dosagem do princípio ativo de um medicamento já editado | regressão | sim | [update-medication.spec.ts:87](../tests/api/medications/update-medication.spec.ts#L87) |
+| princípios ativos | deve gravar a nova composição quando o ADMIN muda só a unidade de medida do princípio ativo de um medicamento já editado | regressão | sim | [update-medication.spec.ts:87](../tests/api/medications/update-medication.spec.ts#L87) |
+| princípios ativos | deve gravar a nova composição quando o ADMIN inclui um princípio ativo de um medicamento já editado | regressão | sim | [update-medication.spec.ts:87](../tests/api/medications/update-medication.spec.ts#L87) |
+| princípios ativos | deve gravar a nova composição quando o ADMIN remove um princípio ativo de um medicamento já editado | regressão | sim | [update-medication.spec.ts:87](../tests/api/medications/update-medication.spec.ts#L87) |
+| princípios ativos | deve devolver os princípios ativos do próprio medicamento quando medicamentos diferentes são editados ao mesmo tempo | regressão | sim | [update-medication.spec.ts:111](../tests/api/medications/update-medication.spec.ts#L111) |
+| duplicidade | deve retornar 409 e "Medicamento já cadastrado." sem alterar quando a edição repete nome, dosagem e unidade de outro medicamento | regressão | sim | [update-medication.spec.ts:168](../tests/api/medications/update-medication.spec.ts#L168) |
+| duplicidade | deve salvar quando o ADMIN mantém nome, dosagem e unidade do próprio medicamento e muda o fabricante | regressão | sim | [update-medication.spec.ts:190](../tests/api/medications/update-medication.spec.ts#L190) |
+| campos não editáveis e listagem | deve manter id, quantidade, status, data e responsável do cadastro quando o corpo da edição tenta alterá-los | regressão |  | [update-medication.spec.ts:213](../tests/api/medications/update-medication.spec.ts#L213) |
+| campos não editáveis e listagem | deve mostrar o nome novo na listagem e não o antigo quando o ADMIN renomeia o medicamento | regressão |  | [update-medication.spec.ts:242](../tests/api/medications/update-medication.spec.ts#L242) |
+| campos não editáveis e listagem | deve responder com o medicamento editado, com o mesmo id e os dados do cadastro, quando o ADMIN salva a edição | regressão |  | [update-medication.spec.ts:261](../tests/api/medications/update-medication.spec.ts#L261) |
+| validações | deve recusar com 400 sem alterar quando a edição não informa o nome comercial | regressão |  | [update-medication.spec.ts:304](../tests/api/medications/update-medication.spec.ts#L304) |
+| validações | deve recusar com 400 sem alterar quando a edição não informa a lista de princípios ativos | regressão |  | [update-medication.spec.ts:304](../tests/api/medications/update-medication.spec.ts#L304) |
+| validações | deve recusar com 400 sem alterar quando a edição não informa a dosagem | regressão |  | [update-medication.spec.ts:304](../tests/api/medications/update-medication.spec.ts#L304) |
+| validações | deve recusar com 400 sem alterar quando a edição não informa a categoria | regressão |  | [update-medication.spec.ts:304](../tests/api/medications/update-medication.spec.ts#L304) |
+| validações | deve recusar com 400 sem alterar quando a edição não informa a forma de apresentação | regressão |  | [update-medication.spec.ts:304](../tests/api/medications/update-medication.spec.ts#L304) |
+| validações | deve recusar com 400 sem alterar quando a edição não informa o fabricante | regressão |  | [update-medication.spec.ts:304](../tests/api/medications/update-medication.spec.ts#L304) |
+| validações | deve retornar 404 e "Medicamento não encontrado." quando o medicamento não existe | regressão |  | [update-medication.spec.ts:319](../tests/api/medications/update-medication.spec.ts#L319) |
 
 ### Exclusão de medicamentos — SCRUM-25
 

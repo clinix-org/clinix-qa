@@ -19,7 +19,7 @@ Backend: feat/SCRUM-23 @ bbf9fe1 (base develop @ 7522778) | Frontend: não se ap
 A contagem não inclui o setup. As 9 falhas da suíte completa são as mesmas na PR e na `develop` em H2: 4 já conhecidas (login inativo SCRUM-1, e-mail com maiúsculas, rota inexistente SCRUM-45, edição de usuário sem `ativo`) e 5 de log de usuários, que leem o PostgreSQL direto e não rodam em H2. A PR não quebrou nenhum teste existente.
 Exploratório (API): edição válida, duplicidade (inclusive caixa e espaços), próprio medicamento, campos não editáveis no corpo, validações, 404, edição idêntica, edição só de princípio ativo (dosagem, unidade, inclusão), rajada de 60 edições simultâneas e leitura da tabela `medications_overtime` no H2.
 Checklist: `../features/medications-edit.md` | Catálogo: `../test-catalog.md`
-Defeitos (Jira): nenhum aberto ainda; 3 rascunhos entregues ao responsável para confirmação
+Defeitos (Jira): nenhum; os problemas vão na revisão da PR clinix-backend #18 (PR não aprovada). Reprodução manual: coleção Postman, pasta "03 Revisão de PR"
 Qase: suíte `API › Edição de medicamentos` (18 casos); execução "2026-12-07 — SCRUM-23 Edição de medicamentos — API local (PR backend #18)" (12/18)
 Não testado e por quê: UI (sem tela de edição no frontend); PR sobre PostgreSQL (imagem não compila); RN02 por teste automatizado (sem API de consulta do histórico); carga (k6)
 Riscos restantes: comportamento da edição sem alteração; contrato do PUT; migração da tabela nova no perfil `prod`; duas edições simultâneas do mesmo medicamento

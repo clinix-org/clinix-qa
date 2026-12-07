@@ -17,11 +17,11 @@ Testado contra backend `feat/SCRUM-23` (PR clinix-backend #18, `bbf9fe1`) em có
 | [x] | Deve recusar sem alterar quando o USER (403) ou sem token (401) tenta editar (RN01) | Estados | API (2) | regression/noturno — em `manage-medication-access.spec.ts` |
 | [ ] | RN02: cada edição registra quem, quando, quais campos mudaram e os valores anteriores e novos | — | — | sem API de consulta; verificado no banco (ver "Achados") |
 
-`[ ]` = implementado e executado, falhando na PR por defeito ainda não confirmado pelo responsável (rascunhos fora do repositório). Na `develop` os 18 testes deste arquivo passam (H2 e PostgreSQL, 3 vezes).
+`[ ]` = implementado e executado, falhando na PR pelos problemas apontados na revisão dela. Na `develop` os 18 testes deste arquivo passam (H2 e PostgreSQL, 3 vezes).
 Massa: `newMedication()` com a etiqueta `[PW]`, removida pela fixture `medications`. Nenhum dado real.
 Prova de falha: os mesmos 18 testes, sem alteração, passam na `develop` e 6 falham na PR pelo motivo esperado (409 do histórico; composição de outro medicamento; `id` do histórico e sem `createdAt`/`createdBy`).
 
-Achados (detalhes nos rascunhos de bug entregues ao responsável):
+Achados (enviados ao DEV na revisão da PR clinix-backend #18; sem card no Jira, porque a PR não foi aprovada):
 - A PR quebra a compilação dos testes do backend (`MedicationControllerTest`), e por isso `docker compose build` falha: `-DskipTests` pula a execução, mas compila os testes. O backend não tem CI que pegaria isso.
 - Princípio ativo: a partir da 2ª edição, mudar só dosagem, unidade ou a lista é recusado com 409 "Versão do medicamento já reservada no último histórico". Na `develop` funciona.
 - Edições simultâneas de medicamentos diferentes devolvem princípios ativos trocados na resposta (31 de 60 numa rajada manual). O cadastro persistido fica correto.

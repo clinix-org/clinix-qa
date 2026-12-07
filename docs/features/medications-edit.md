@@ -21,7 +21,7 @@ Testado contra backend `feat/SCRUM-23` (PR clinix-backend #18, `bbf9fe1`) em có
 Massa: `newMedication()` com a etiqueta `[PW]`, removida pela fixture `medications`. Nenhum dado real.
 Prova de falha: os mesmos 18 testes, sem alteração, passam na `develop` e 6 falham na PR pelo motivo esperado (409 do histórico; composição de outro medicamento; `id` do histórico e sem `createdAt`/`createdBy`).
 
-Achados (enviados ao DEV na revisão da PR clinix-backend #18; sem card no Jira, porque a PR não foi aprovada):
+Achados (vão ao DEV na revisão da PR clinix-backend #18; sem card no Jira, porque a PR não foi aprovada):
 - A PR quebra a compilação dos testes do backend (`MedicationControllerTest`), e por isso `docker compose build` falha: `-DskipTests` pula a execução, mas compila os testes. O backend não tem CI que pegaria isso.
 - Princípio ativo: a partir da 2ª edição, mudar só dosagem, unidade ou a lista é recusado com 409 "Versão do medicamento já reservada no último histórico". Na `develop` funciona.
 - Edições simultâneas de medicamentos diferentes devolvem princípios ativos trocados na resposta (31 de 60 numa rajada manual). O cadastro persistido fica correto.

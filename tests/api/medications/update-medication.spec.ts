@@ -203,6 +203,27 @@ test.describe(
       expect(response.status(), 'RN03: o próprio medicamento não é duplicata de si').toBe(200);
       expect((await reread(api, medications.adminToken, id)).manufacturer).toBe(manufacturer);
     });
+
+    test('deve salvar a edição seguinte quando o ADMIN antes salvou o medicamento sem nenhuma alteração', async ({
+      api,
+      medications,
+    }) => {
+      const original = newMedication();
+      const id = Number((await medications.seed([original]))[0]);
+      const edited = { ...original, manufacturer: `${original.manufacturer} Novo` };
+      expect((await api.updateMedication(medications.adminToken, id, edited)).status()).toBe(200);
+      // Salvar de novo sem mudar nada (o status esperado aqui depende do PO; não é verificado).
+      await api.updateMedication(medications.adminToken, id, edited);
+      const renamed = `${original.medicationName} Renomeado`;
+
+      const response = await api.updateMedication(medications.adminToken, id, {
+        ...edited,
+        medicationName: renamed,
+      });
+
+      expect(response.status(), 'uma edição sem alteração não pode travar as próximas').toBe(200);
+      expect((await reread(api, medications.adminToken, id)).medicationName).toBe(renamed);
+    });
   },
 );
 

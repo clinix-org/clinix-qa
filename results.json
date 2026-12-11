@@ -1,0 +1,93 @@
+{
+  "when": "2026-12-11T22:55:07.125Z",
+  "ok": false,
+  "verdict": "Reprovado",
+  "total": {
+    "total": 191,
+    "passed": 183,
+    "failed": 8,
+    "error": 0,
+    "blocked": 0
+  },
+  "types": [
+    {
+      "label": "API",
+      "total": 132,
+      "passed": 128,
+      "failed": 4,
+      "error": 0,
+      "blocked": 0
+    },
+    {
+      "label": "Interface web (UI)",
+      "total": 59,
+      "passed": 55,
+      "failed": 4,
+      "error": 0,
+      "blocked": 0
+    }
+  ],
+  "failures": [
+    {
+      "type": "API",
+      "title": "deve recusar com conta inativa e sem token quando o usuário está inativo",
+      "path": "Login › usuário inativo › deve recusar com conta inativa e sem token quando o usuário está inativo",
+      "result": "failed",
+      "defect": "Jira SCRUM-43"
+    },
+    {
+      "type": "API",
+      "title": "deve autenticar quando o usuário digita o e-mail com as maiúsculas usadas no cadastro",
+      "path": "Login › e-mail com maiúsculas › deve autenticar quando o usuário digita o e-mail com as maiúsculas usadas no cadastro",
+      "result": "failed",
+      "defect": "Jira SCRUM-46"
+    },
+    {
+      "type": "API",
+      "title": "deve responder 404 quando a rota não existe",
+      "path": "Disponibilidade da API › rota inexistente › deve responder 404 quando a rota não existe",
+      "result": "failed",
+      "defect": "Jira SCRUM-45"
+    },
+    {
+      "type": "API",
+      "title": "deve manter o usuário ativo quando a edição não envia o campo ativo",
+      "path": "Gestão de usuários › validações da edição › deve manter o usuário ativo quando a edição não envia o campo ativo",
+      "result": "failed",
+      "defect": "Jira SCRUM-47"
+    },
+    {
+      "type": "UI",
+      "title": "deve informar que a conta está inativa e permanecer no login quando o usuário está inativo",
+      "path": "Login › usuário inativo › deve informar que a conta está inativa e permanecer no login quando o usuário está inativo",
+      "result": "failed",
+      "defect": "Jira SCRUM-43"
+    },
+    {
+      "type": "UI",
+      "title": "deve exibir a categoria cadastrada quando o medicamento aparece na lista",
+      "path": "Lista de medicamentos › colunas › deve exibir a categoria cadastrada quando o medicamento aparece na lista",
+      "result": "failed",
+      "defect": "Jira SCRUM-49"
+    },
+    {
+      "type": "UI",
+      "title": "deve informar o limite e não cadastrar quando o nome tem 256 caracteres",
+      "path": "Cadastro de usuários › formulário › deve informar o limite e não cadastrar quando o nome tem 256 caracteres",
+      "result": "failed",
+      "defect": "Jira SCRUM-44"
+    },
+    {
+      "type": "UI",
+      "title": "deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente",
+      "path": "Cadastro de usuários › formulário › deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente",
+      "result": "failed",
+      "defect": "Jira SCRUM-44"
+    }
+  ],
+  "database": "PostgreSQL 18 · Chromium",
+  "backend": "7522778",
+  "frontend": "04e733f",
+  "qa": "b8e3dd3",
+  "run": "48892829787"
+}

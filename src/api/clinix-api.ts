@@ -47,8 +47,16 @@ export class ClinixApi {
     return this.request.get('/medications/options', { headers: auth(token) });
   }
 
-  updateMedication(token: string | null, id: number, data: unknown) {
-    return this.request.put(`/medications/${id}`, { headers: auth(token), data });
+  /**
+   * PUT /medications/{id}. `updatedAt` é a data da última alteração que o cliente leu (o
+   * frontend envia como parâmetro de consulta); sem ela, a requisição vai sem o parâmetro.
+   */
+  updateMedication(token: string | null, id: number, data: unknown, updatedAt?: string) {
+    return this.request.put(`/medications/${id}`, {
+      headers: auth(token),
+      data,
+      ...(updatedAt === undefined ? {} : { params: { updatedAt } }),
+    });
   }
 
   /** DELETE cru, para testar a autorização; a limpeza de massa usa `deleteMedication`. */

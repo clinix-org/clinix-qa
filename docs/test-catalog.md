@@ -6,9 +6,9 @@
 | Tipo | Casos | Smoke (PR) | Críticos |
 |---|---|---|---|
 | API | 136 | 11 | 60 |
-| Interface web (UI) | 59 | 8 | 19 |
+| Interface web (UI) | 68 | 8 | 25 |
 | Desempenho (k6) | 0 | 0 | 0 |
-| **Total** | **195** | **19** | **79** |
+| **Total** | **204** | **19** | **85** |
 
 ## API
 
@@ -231,6 +231,20 @@
 | formulário | deve alertar e não enviar quando a senha tem 5 dígitos | regressão |  | [create-user.spec.ts](../tests/e2e/users/create-user.spec.ts) |
 | formulário | deve informar o limite e não cadastrar quando o nome tem 256 caracteres | regressão |  | [create-user.spec.ts](../tests/e2e/users/create-user.spec.ts) |
 | formulário | deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente | regressão | sim | [create-user.spec.ts](../tests/e2e/users/create-user.spec.ts) |
+
+### Edição de medicamentos — SCRUM-23
+
+| Grupo | Caso | Suíte | Crítico | Código |
+|---|---|---|---|---|
+| acesso e formulário | deve abrir "Editar medicamento" com os dados atuais quando o ADMIN clica no lápis do medicamento | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
+| acesso e formulário | deve mostrar só os campos editáveis, sem quantidade, status e caixas de seleção, quando o formulário de edição abre | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
+| acesso e formulário | não deve exibir o lápis de edição quando o USER abre a lista | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
+| acesso e formulário | deve manter "Salvar alterações" desabilitado quando o ADMIN ainda não mudou nenhum campo | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
+| salvar | deve exibir "Medicamento <nome> editado com sucesso." quando o ADMIN salva uma alteração válida | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
+| salvar | deve mostrar o nome novo na lista e gravá-lo quando o ADMIN renomeia o medicamento | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
+| validação e duplicidade | deve alertar e não salvar quando o ADMIN apaga o nome do medicamento | regressão |  | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
+| validação e duplicidade | deve alertar e não salvar quando o ADMIN troca a dosagem por zero | regressão |  | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
+| validação e duplicidade | deve avisar a duplicidade e não salvar quando a edição repete nome, dosagem e unidade de outro medicamento | regressão |  | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
 
 ### Gestão de usuários — SCRUM-14
 

@@ -26,6 +26,16 @@ export class MedicationsPage {
   readonly totalCount;
   readonly previousPage;
   readonly nextPage;
+  readonly editDialog;
+  readonly editName;
+  readonly editIngredient;
+  readonly editDosage;
+  readonly editUnit;
+  readonly editCategory;
+  readonly editPresentation;
+  readonly editManufacturer;
+  readonly saveChanges;
+  readonly editError;
 
   constructor(private readonly page: Page) {
     // data-state indica quando a lista terminou de carregar (sem papel ARIA equivalente).
@@ -60,6 +70,22 @@ export class MedicationsPage {
     // Botões só com ícone, sem nome acessível: test id é o único seletor estável.
     this.previousPage = page.getByTestId('medications-previous-page');
     this.nextPage = page.getByTestId('medications-next-page');
+    // Edição (SCRUM-23): o mesmo formulário do cadastro, com outro título e outro botão.
+    this.editDialog = page.getByRole('dialog', { name: 'Editar medicamento' });
+    this.editName = this.editDialog.getByLabel('Nome do medicamento');
+    this.editIngredient = this.editDialog.getByLabel(/^Princípio ativo/);
+    this.editDosage = this.editDialog.getByLabel('Dosagem');
+    this.editUnit = this.editDialog.getByLabel('Unidade de medida');
+    this.editCategory = this.editDialog.getByLabel('Categoria');
+    this.editPresentation = this.editDialog.getByLabel('Forma de apresentação');
+    this.editManufacturer = this.editDialog.getByLabel('Fabricante do medicamento');
+    this.saveChanges = this.editDialog.getByRole('button', { name: 'Salvar alterações' });
+    this.editError = this.editDialog.getByTestId('medications-create-error');
+  }
+
+  /** Ícone de lápis da linha: uma imagem clicável com o texto alternativo "Edit" (PR #12). */
+  editIconOf(name: string) {
+    return this.rowWithName(name).getByRole('img', { name: 'Edit' });
   }
 
   numberButton(pageNumber: number) {

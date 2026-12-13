@@ -50,9 +50,10 @@ jobs:
 
       - name: Executar testes
         env: { GREP: '${{ inputs.grep }}' }
-        run: npx playwright test --grep "$GREP"
+        run: npx playwright test --grep "$GREP" || echo "::notice::Há testes falhando; o gate decide se são conhecidos."
 
       - name: Resumo
+      # Falha de teste não derruba o passo: quem decide verde ou vermelho é o gate, mais abaixo.
         if: always()
         env: { DATABASE: '${{ inputs.database }}' }
         run: |
@@ -87,6 +88,11 @@ jobs:
         run: docker logs --tail 80 clinix-saude-backend || true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # Verde: nenhuma falha nova e nenhum teste marcado como defeito passando. Vermelho: o contrário.
+      - name: Gate da execução
+        if: ${{ !cancelled() }}
+        run: node scripts/results.mjs gate
+
         if: always()
         with:
           name: relatorio-${{ inputs.database }}

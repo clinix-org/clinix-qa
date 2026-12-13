@@ -1,7 +1,7 @@
 import { test, expect } from '../../../src/fixtures/test.ts';
 import { getUser, newUser } from '../../../src/data/users.ts';
 import { EMAIL_PREFIX } from '../../../src/data/source-tag.ts';
-import { apiErrorSchema, loginResponseSchema } from '../../../src/schemas/auth.ts';
+import { apiErrorSchema, JWT_PATTERN, loginResponseSchema } from '../../../src/schemas/auth.ts';
 
 const story = { type: 'story', description: 'SCRUM-1' };
 // Nunca é a senha de um usuário: a massa é gerada a partir de 100000.
@@ -130,7 +130,7 @@ test.describe(
         const response = await api.login(typedAtSignUp, data.senha);
 
         expect(response.status(), 'CA05: e-mail e senha corretos entram no sistema').toBe(200);
-        expect(loginResponseSchema.parse(await response.json()).token).toBeTruthy();
+        expect(loginResponseSchema.parse(await response.json()).token).toMatch(JWT_PATTERN);
       },
     );
   },

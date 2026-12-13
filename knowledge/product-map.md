@@ -20,7 +20,7 @@ Requisitos: Jira (histórias `SCRUM-xx`); critérios enviados pelo responsável 
 ## Observable rules found in code
 - E-mail `@clinix.com`; senha com exatamente 6 dígitos; role ADMIN ou USER.
 - ADMIN não pode excluir, desativar ou rebaixar a si mesmo. E-mail é normalizado para minúsculas.
-- Erros: 400, 401, 403, 404, 409, 423 e 500 com `code` e `requestId` (o 401 do filtro de segurança vem sem `requestId`). Rota inexistente devolve 500 em vez de 404 (defeito 2 no Qase).
+- Erros: 400, 401, 403, 404, 409, 423 e 500 com `code` e `requestId` (o 401 do filtro de segurança vem sem `requestId`). Rota inexistente devolve 500 em vez de 404 (Jira SCRUM-45).
 - Medicamentos: duplicidade por nome normalizado + composição (princípio ativo, dosagem e unidade); cadastro começa com estoque 0 e `UNAVAILABLE`; `createdAt`/`createdBy` vêm do servidor. Regras em dúvida com o PO: ver `docs/features/medications.md`.
 - Antes do deploy com banco existente, aplicar `docs/database/V001__medications.sql` do backend (renomeia a tabela legada; exige tabela vazia).
 - `Usuarios.tsx` contém código mock inativo: `USERS_API_URL` é fixa em `/users`, então a tela chama a API real.

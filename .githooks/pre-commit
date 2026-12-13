@@ -1,0 +1,14 @@
+#!/bin/sh
+# Pre-commit versionado do clinix-qa. Ativar uma vez por clone: npm run setup:hooks
+# 1. Recusa commit nas branches protegidas. 2. Roda lint (sem avisos) e typecheck.
+branch=$(git branch --show-current)
+case "$branch" in
+  develop|main|results)
+    echo "pre-commit: commit bloqueado na branch '$branch'. Crie ou troque para a branch de trabalho." >&2
+    exit 1 ;;
+esac
+
+if ! npm run -s lint || ! npm run -s typecheck; then
+  echo "pre-commit: corrija o lint ou o typecheck antes do commit." >&2
+  exit 1
+fi

@@ -23,6 +23,8 @@ jobs:
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm run check
+      - name: Testar as travas do agente (hooks)
+        run: npm run test:hooks
       - name: Conferir catálogo de testes
         run: npm run docs:check
       - name: Procurar segredos

@@ -1,4 +1,5 @@
 package-lock.json
-.claude
+.claude/*.json
 playwright-report
 test-results
+.github/modernize

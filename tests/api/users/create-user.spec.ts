@@ -1,7 +1,7 @@
 import { test, expect } from '../../../src/fixtures/test.ts';
 import { getUser, newUser } from '../../../src/data/users.ts';
 import { EMAIL_PREFIX } from '../../../src/data/source-tag.ts';
-import { apiErrorSchema } from '../../../src/schemas/auth.ts';
+import { apiErrorSchema, JWT_PATTERN, loginResponseSchema } from '../../../src/schemas/auth.ts';
 import { serverInstant, userSchema } from '../../../src/schemas/users.ts';
 
 const story = { type: 'story', description: 'SCRUM-15' };
@@ -67,7 +67,7 @@ test.describe(
       const response = await api.login(data.usuario, '135790');
 
       expect(response.status()).toBe(200);
-      expect(((await response.json()) as { token: string }).token).toBeTruthy();
+      expect(loginResponseSchema.parse(await response.json()).token).toMatch(JWT_PATTERN);
     });
   },
 );

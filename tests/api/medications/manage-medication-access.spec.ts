@@ -31,11 +31,18 @@ test.describe(
         const original = newMedication();
         const [id] = await medications.seed([original]);
         const token = tokenOf(medications);
+        // A requisição vai completa, como a do frontend (com a data da última alteração),
+        // para que só a autorização decida o resultado.
+        const { updatedAt } = medicationSchema.parse(
+          await (await api.getMedication(medications.adminToken, Number(id))).json(),
+        );
 
-        const response = await api.updateMedication(token, Number(id), {
-          ...original,
-          manufacturer: 'Fabricante Invasor QA',
-        });
+        const response = await api.updateMedication(
+          token,
+          Number(id),
+          { ...original, manufacturer: 'Fabricante Invasor QA' },
+          updatedAt,
+        );
 
         expect(response.status()).toBe(status);
         expect(securityErrorSchema.parse(await response.json()).code).toBe(code);

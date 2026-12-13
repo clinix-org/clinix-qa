@@ -5,10 +5,10 @@
 
 | Tipo | Casos | Smoke (PR) | Críticos |
 |---|---|---|---|
-| API | 132 | 11 | 56 |
+| API | 136 | 11 | 60 |
 | Interface web (UI) | 59 | 8 | 19 |
 | Desempenho (k6) | 0 | 0 | 0 |
-| **Total** | **191** | **19** | **75** |
+| **Total** | **195** | **19** | **79** |
 
 ## API
 
@@ -81,12 +81,13 @@
 | princípios ativos | deve gravar a nova composição quando o ADMIN inclui um princípio ativo de um medicamento já editado | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | princípios ativos | deve gravar a nova composição quando o ADMIN remove um princípio ativo de um medicamento já editado | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | princípios ativos | deve devolver os princípios ativos do próprio medicamento quando medicamentos diferentes são editados ao mesmo tempo | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
-| duplicidade | deve retornar 409 e "Medicamento já cadastrado." sem alterar quando a edição repete nome, dosagem e unidade de outro medicamento | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
-| duplicidade | deve salvar quando o ADMIN mantém nome, dosagem e unidade do próprio medicamento e muda o fabricante | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
-| duplicidade | deve salvar a edição seguinte quando o ADMIN antes salvou o medicamento sem nenhuma alteração | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
-| campos não editáveis e listagem | deve manter id, quantidade, status, data e responsável do cadastro quando o corpo da edição tenta alterá-los | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
-| campos não editáveis e listagem | deve mostrar o nome novo na listagem e não o antigo quando o ADMIN renomeia o medicamento | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
-| campos não editáveis e listagem | deve responder com o medicamento editado, com o mesmo id e os dados do cadastro, quando o ADMIN salva a edição | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
+| duplicidade e edição sem alteração | deve retornar 409 e "Medicamento já cadastrado." sem alterar quando a edição repete nome, dosagem e unidade de outro medicamento | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
+| duplicidade e edição sem alteração | deve salvar quando o ADMIN mantém nome, dosagem e unidade do próprio medicamento e muda o fabricante | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
+| duplicidade e edição sem alteração | deve responder "Nenhum dado foi alterado." sem gravar nada quando o ADMIN salva o medicamento sem mudar nenhum campo | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
+| duplicidade e edição sem alteração | deve salvar a edição seguinte quando o ADMIN antes salvou o medicamento sem nenhuma alteração | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
+| campos não editáveis, resposta e listagem | deve manter id, quantidade, status, data e responsável do cadastro quando o corpo da edição tenta alterá-los | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
+| campos não editáveis, resposta e listagem | deve mostrar o nome novo na listagem e não o antigo quando o ADMIN renomeia o medicamento | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
+| campos não editáveis, resposta e listagem | deve responder com o medicamento como ficou salvo, com o mesmo id e os dados do cadastro, quando o ADMIN salva a edição | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | validações | deve recusar com 400 sem alterar quando a edição não informa o nome comercial | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | validações | deve recusar com 400 sem alterar quando a edição não informa a lista de princípios ativos | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | validações | deve recusar com 400 sem alterar quando a edição não informa a dosagem | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
@@ -94,6 +95,9 @@
 | validações | deve recusar com 400 sem alterar quando a edição não informa a forma de apresentação | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | validações | deve recusar com 400 sem alterar quando a edição não informa o fabricante | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | validações | deve retornar 404 e "Medicamento não encontrado." quando o medicamento não existe | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
+| histórico de edições | deve registrar o ADMIN e a hora da edição no medicamento quando o ADMIN salva a edição | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
+| histórico de edições no banco | deve guardar no histórico a versão anterior completa, com todos os princípios ativos, quando o ADMIN edita o medicamento | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
+| histórico de edições no banco | deve manter o histórico vazio quando o ADMIN salva o medicamento sem mudar nenhum campo | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 
 ### Exclusão de medicamentos — SCRUM-25
 

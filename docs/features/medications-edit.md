@@ -48,6 +48,30 @@ Cada edição grava em `medications_history` a **versão anterior completa** (co
 - `GlobalExceptionHandler`: o handler de `DataIntegrityException` recebe `DataIntegrityViolationException` como parâmetro (tipos diferentes); `MedicationHistoryService` captura `DataIntegrityException`, que o `saveAndFlush` nunca lança.
 - Corrigidos desde `edd936f`: salvar sem alteração trava o medicamento (B5); a resposta do PUT traz os valores anteriores (B6).
 
-Fora do escopo: tela de edição (RNI01, RNI02, mensagens de P5): PR clinix-frontend #12, ainda não validada; carga (k6).
-Riscos restantes: decisão de P4; migração dos dados existentes; o texto do toast de duplicado (P5) ainda será revisto pelo PO.
-Veredito proposto: BLOQUEADO — 2026-12-13, backend `feat/SCRUM-23` `87519b6`; ver `../test-runs/2026-12-13-scrum-23-medication-edit-po-answers.md` (anteriores: `2026-12-08-…-retest.md`, `2026-12-07-…-edit.md`).
+## Tela de edição (PR clinix-frontend #12, `40ac8c3`, contra o backend `87519b6`)
+| OK | Comportamento esperado | Técnica | Onde | Suíte/CI |
+|---|---|---|---|---|
+| [x] | Deve abrir "Editar medicamento" com os dados atuais quando o ADMIN clica no lápis do medicamento (RNI01, RNI02) | Partição | UI | regression/noturno |
+| [x] | Deve mostrar só os campos editáveis, sem quantidade, status e caixas de seleção (RNI03 e critério dos checkboxes) | Partição | UI | regression/noturno |
+| [x] | Não deve exibir o lápis de edição quando o USER abre a lista (RN01; a API recusa com 403) | Estados | UI | regression/noturno |
+| [ ] | Deve manter "Salvar alterações" desabilitado enquanto nada mudou (P1-A) | Estados | UI | regression/noturno — falha na PR: o botão fica habilitado e a tela mostra "Nenhum dado foi alterado." (P1-B) |
+| [ ] | Deve exibir "Medicamento <nome> editado com sucesso." ao salvar (P5) | Partição | UI | regression/noturno — falha na PR: "… atualizado com sucesso." |
+| [x] | Deve mostrar o nome novo na lista e gravá-lo quando o ADMIN renomeia (RNI05) | Partição | UI + API | regression/noturno |
+| [x] | Deve alertar e não salvar quando o ADMIN apaga o nome (RNI04) | Partição | UI + API | regression/noturno |
+| [x] | Deve alertar e não salvar quando o ADMIN troca a dosagem por zero (RNI04; texto aguarda o PO) | Valor limite | UI + API | regression/noturno |
+| [x] | Deve avisar a duplicidade e não salvar quando a edição repete outro medicamento (RN03; texto aguarda P5-B) | Tabela de decisão | UI + API | regression/noturno |
+
+Na PR: 7 passam e 2 falham pelas divergências com o PO, iguais nas 3 repetições. Na `develop` (sem tela de edição), 8 falham; o teste do USER passa nos dois lados, por ser negativo. Regressão: cadastro e lista de medicamentos passam na PR, exceto a coluna Categoria (SCRUM-49, igual na `develop`).
+Exploratório (2026-12-13): edição com a leitura antiga (outra pessoa salvou antes) mostra no formulário "Este medicamento foi alterado por outra pessoa. Recarregue a página e tente novamente." e não grava, que é o comportamento atual da PR #18 (opção B, aguarda o PO). P4 não tem teste automatizado até a decisão.
+
+Achados na PR #12 (vão ao DEV na revisão dela, quando autorizada):
+- **Bloqueante:** `npm run build` falha (`tsc -b`, TS6133: `useNavigate` importado e não usado em `MedicationDialog.tsx`); `npm run lint` falha pelo mesmo motivo. A imagem Docker (`RUN npm run build`) e o check do Vercel falham.
+- P1-A não implementado: "Salvar alterações" fica habilitado sem alteração.
+- Mensagem de sucesso diz "atualizado"; o PO definiu "editado".
+- Dosagem inválida mostra "A dosagem deve ser maior que zero." (P5 pede "Valor inválido."; o cadastro usa a mesma frase da PR).
+- Acessibilidade: o lápis é uma `<img alt="Edit">` clicável, sem papel de botão nem foco pelo teclado, e com texto em inglês; o ícone "Visibility" não tem ação; as 3 colunas de ícones não têm cabeçalho.
+- A dosagem carrega no formulário com ponto (`500.5`), enquanto a lista e o cadastro usam vírgula (`500,5`); salvar sem mudar não altera o valor.
+
+Fora do escopo: carga (k6).
+Riscos restantes: decisão de P4; migração dos dados existentes; textos de P5 (duplicado e campo inválido) ainda serão revistos pelo PO.
+Veredito proposto: BLOQUEADO — 2026-12-13, backend `feat/SCRUM-23` `87519b6` e frontend `feat/SCRUM-23` `40ac8c3`; ver `../test-runs/2026-12-13-scrum-23-medication-edit-po-answers.md` e `../test-runs/2026-12-13-scrum-23-medication-edit-ui.md`.

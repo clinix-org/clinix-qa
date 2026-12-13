@@ -11,9 +11,9 @@
 | API e contrato | Playwright + Zod | regras, erros, autorização, formato da resposta |
 | UI ponta a ponta | Playwright (Chromium) | poucos fluxos críticos |
 | Exploratório e manual | charters; Postman só para reproduzir falha | UX, requisito vago, risco novo |
-| Gates de qualidade | ESLint, Prettier, `tsc`, catálogo, gitleaks (`npm run verify` e CI) | código de teste confiável |
+| Gates de qualidade | ESLint, Prettier, `tsc`, catálogo, checklists (`docs:check`), testes dos hooks e do gate, gitleaks (`npm run verify` e CI) | código e documentação de teste confiáveis |
 
-**Roadmap planejado (ainda não instalado)**: carga com k6 (login e busca), acessibilidade com axe nas telas principais, contrato contra o OpenAPI do backend, Allure 3, ZAP baseline, Firefox e WebKit. Detalhes em `knowledge/architecture-and-stack.md`.
+**Roadmap planejado (ainda não instalado)**: Fase 2B — contrato contra o OpenAPI do backend, carga com k6 (login e busca) e acessibilidade com axe nas telas principais; depois, Allure 3. ZAP baseline, Firefox e WebKit estão adiados como risco aceito (abaixo). Detalhes em `knowledge/architecture-and-stack.md`.
 
 **Riscos principais:** acesso indevido, sessão incorreta, perda ou alteração indevida de dados, quebra de contrato.
 **Ambientes:** H2 (rápido) e PostgreSQL 18 em Docker (decisão de liberar).
@@ -30,3 +30,12 @@
 - Teste novo passa 3 vezes e prova que consegue falhar (produto adulterado em cópia temporária).
 - Defeito mantém o teste vermelho, sem `skip`; o resultado esperado só muda com a história.
 - CI: `quality.yml` (PR, smoke em H2) e `regression.yml` (noturno, tudo em PostgreSQL).
+- Gate da execução (`node scripts/results.mjs gate`): **vermelho** com falha NOVA (sem `annotation` `defect`) ou com teste marcado como defeito que passou (corrigido: remover a marcação); **verde** caso contrário, mesmo com defeitos conhecidos falhando, que continuam no resumo e no cartão. Sem `test.fail()`.
+
+## Risco residual aceito
+Riscos sem verificação por decisão do responsável (`knowledge/risk-and-prioritization.md`). Rever na condição indicada ou antes, se o contexto mudar.
+
+| Risco | Motivo | Quem aceitou | Condição de revisão |
+|---|---|---|---|
+| Vulnerabilidades web comuns sem varredura automática (ZAP baseline) | Fase 2A/2B priorizam contrato, desempenho e acessibilidade; autorização e token já têm testes de API | Responsável pelo QA, 2026-12-13 | Fim da Fase 2B, funcionalidade nova com dado pessoal exposto na tela ou antes do primeiro deploy público |
+| Diferença de comportamento em Firefox e WebKit (a UI roda só em Chromium) | Custo de CI e manutenção maior que o risco atual; telas sem componente específico de navegador | Responsável pelo QA, 2026-12-13 | Relato de defeito em outro navegador, tela nova com componente nativo (data, arquivo) ou exigência de suporte formal |

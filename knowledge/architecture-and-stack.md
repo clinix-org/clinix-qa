@@ -23,12 +23,12 @@ Nada abaixo existe no repositório. Cada item entra com pedido do responsável, 
 
 | Tema | Ferramenta planejada | Situação |
 |---|---|---|
-| Carga | k6 em `performance/` (hoje só `.gitkeep`) | aguarda pedido do responsável |
-| Acessibilidade | `@axe-core/playwright` nas telas principais | não instalado |
-| Contrato | validar contra o OpenAPI do backend | não instalado |
+| Carga | k6 em `performance/` (hoje só `.gitkeep`) | Fase 2B (aprovada em 2026-12-13) |
+| Acessibilidade | `@axe-core/playwright` nas telas principais | Fase 2B (aprovada em 2026-12-13) |
+| Contrato | validar contra o OpenAPI do backend | Fase 2B (aprovada em 2026-12-13) |
 | Histórico de relatório | Allure 3 | não instalado |
-| Segurança dinâmica | ZAP baseline manual | não instalado |
-| Navegadores | Firefox e WebKit | só Chromium hoje |
+| Segurança dinâmica | ZAP baseline manual | adiado: risco aceito em `docs/test-plan.md` |
+| Navegadores | Firefox e WebKit | adiado: risco aceito em `docs/test-plan.md` (só Chromium hoje) |
 
 Decisões de não usar: Jenkins (duplicaria a pipeline) e Cucumber/Gherkin (camada extra sem leitor definido).
 

@@ -135,7 +135,9 @@ function render(cases) {
             .split(' › ')
             .slice(c.environment ? 0 : 1)
             .join(' › ') || c.group;
-        const link = `[${c.file.split('/').at(-1)}:${c.line}](${relative('docs', c.file)}#L${c.line})`;
+        // Sem número de linha: o catálogo só muda quando um caso é criado, renomeado, movido ou
+        // retagueado. O título identifica o caso dentro do arquivo.
+        const link = `[${c.file.split('/').at(-1)}](${relative('docs', c.file)})`;
         const critical = c.tags.includes('critical') ? 'sim' : '';
         out.push(`| ${cell(group)} | ${cell(c.title)} | ${suiteOf(c)} | ${critical} | ${link} |`);
       }

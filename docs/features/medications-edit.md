@@ -19,18 +19,18 @@ Testado contra backend `feat/SCRUM-23` (PR clinix-backend #18): `bbf9fe1` (2026-
 | [x] | Deve devolver os princípios ativos do próprio medicamento quando medicamentos diferentes são editados ao mesmo tempo (20 medicamentos, 1 edição cada) | Error guessing | API | regression/noturno |
 | [x] | Deve retornar 409 e "Medicamento já cadastrado." sem alterar quando a edição repete nome, dosagem e unidade de outro medicamento (RN03) | Tabela de decisão | API | regression/noturno |
 | [x] | Deve salvar quando o ADMIN mantém nome, dosagem e unidade do próprio medicamento e muda o fabricante (RN03) | Tabela de decisão | API | regression/noturno |
-| [x] | Deve responder "Nenhum dado foi alterado." sem gravar nada quando o ADMIN salva sem mudar nenhum campo, com a dosagem em outra escala (`750` × `750.000000`) (P1) | Estados | API | regression/noturno — corrigido em `87519b6` |
+| [x] | Deve responder "Nenhum dado foi alterado." sem gravar nada quando o ADMIN salva sem mudar nenhum campo, com a dosagem em outra escala (`750` × `750.000000`) (P1) | Transição de estados | API | regression/noturno — corrigido em `87519b6` |
 | [x] | Deve salvar a edição seguinte quando o ADMIN antes salvou o medicamento sem nenhuma alteração | Error guessing (estados) | API | regression/noturno — corrigido em `87519b6` |
 | [x] | Deve manter id, quantidade, status, data e responsável do cadastro quando o corpo da edição tenta alterá-los (RNI03) | Partição | API | regression/noturno |
 | [x] | Deve mostrar o nome novo na listagem e não o antigo quando o ADMIN renomeia o medicamento (RNI05, nível API) | Partição | API | regression/noturno |
 | [x] | Deve responder com o medicamento como ficou salvo (mesmo id, valor novo, data e responsável do cadastro) quando o ADMIN salva a edição | Contrato | API | regression/noturno — corrigido em `87519b6` |
 | [x] | Deve recusar com 400 sem alterar quando a edição não informa: o nome; a lista de princípios ativos; a dosagem; a categoria; a apresentação; o fabricante (RNI04) | Partição | API (6) | regression/noturno |
 | [x] | Deve retornar 404 e "Medicamento não encontrado." quando o medicamento não existe | Partição | API | regression/noturno |
-| [x] | Deve recusar sem alterar quando o USER (403) ou sem token (401) tenta editar (RN01) | Estados | API (2) | regression/noturno — em `manage-medication-access.spec.ts` |
+| [x] | Deve recusar sem alterar quando o USER (403) ou sem token (401) tenta editar (RN01) | Tabela de decisão | API (2) | regression/noturno — em `manage-medication-access.spec.ts` |
 | [x] | Deve registrar o ADMIN e a hora da edição no medicamento quando o ADMIN salva a edição (RN02: quem e quando) | Partição | API | regression/noturno |
 | [x] | Deve guardar no histórico a versão anterior completa, com todos os princípios ativos, quando o ADMIN edita (RN02, P3) | Partição | API + banco | regression/noturno — precisa de PostgreSQL |
-| [x] | Deve manter o histórico vazio quando o ADMIN salva sem mudar nenhum campo (P1) | Estados | API + banco | regression/noturno — precisa de PostgreSQL |
-| [ ] | P4: duas edições do mesmo medicamento a partir da mesma leitura — a segunda grava e vence | Estados | API | **aguarda decisão** (conflito PO × PR) |
+| [x] | Deve manter o histórico vazio quando o ADMIN salva sem mudar nenhum campo (P1) | Transição de estados | API + banco | regression/noturno — precisa de PostgreSQL |
+| [ ] | P4: duas edições do mesmo medicamento a partir da mesma leitura — a segunda grava e vence | Transição de estados | API | **aguarda decisão** (conflito PO × PR) |
 
 `[x]` = passa na PR `87519b6` (PostgreSQL, 3 repetições). Os 4 testes da P1 e da RN02 (mensagem, `updatedBy`/`updatedAt`, histórico) falham na `develop`, que não tem a funcionalidade: o PR do clinix-qa deve ser mesclado depois da PR clinix-backend #18.
 Cliente: o `PUT` envia `?updatedAt=` com a data lida na consulta, como o frontend da PR #12; na `develop` o campo não existe e a requisição vai sem ele.
@@ -53,8 +53,8 @@ Cada edição grava em `medications_history` a **versão anterior completa** (co
 |---|---|---|---|---|
 | [x] | Deve abrir "Editar medicamento" com os dados atuais quando o ADMIN clica no lápis do medicamento (RNI01, RNI02) | Partição | UI | regression/noturno |
 | [x] | Deve mostrar só os campos editáveis, sem quantidade, status e caixas de seleção (RNI03 e critério dos checkboxes) | Partição | UI | regression/noturno |
-| [x] | Não deve exibir o lápis de edição quando o USER abre a lista (RN01; a API recusa com 403) | Estados | UI | regression/noturno |
-| [ ] | Deve manter "Salvar alterações" desabilitado enquanto nada mudou (P1-A) | Estados | UI | regression/noturno — falha na PR: o botão fica habilitado e a tela mostra "Nenhum dado foi alterado." (P1-B) |
+| [x] | Não deve exibir o lápis de edição quando o USER abre a lista (RN01; a API recusa com 403) | Tabela de decisão | UI | regression/noturno |
+| [ ] | Deve manter "Salvar alterações" desabilitado enquanto nada mudou (P1-A) | Transição de estados | UI | regression/noturno — falha na PR: o botão fica habilitado e a tela mostra "Nenhum dado foi alterado." (P1-B) |
 | [ ] | Deve exibir "Medicamento <nome> editado com sucesso." ao salvar (P5) | Partição | UI | regression/noturno — falha na PR: "… atualizado com sucesso." |
 | [x] | Deve mostrar o nome novo na lista e gravá-lo quando o ADMIN renomeia (RNI05) | Partição | UI + API | regression/noturno |
 | [x] | Deve alertar e não salvar quando o ADMIN apaga o nome (RNI04) | Partição | UI + API | regression/noturno |

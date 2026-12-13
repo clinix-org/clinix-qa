@@ -11,21 +11,21 @@ Decisões do responsável (2026-11-27), que substituem o texto das histórias at
 | OK | Comportamento esperado | Técnica | Onde | Suíte/CI |
 |---|---|---|---|---|
 | [x] | Deve retornar 201 sem senha, ativo, com responsável e data/hora quando o ADMIN cadastra um: Colaborador; Administrador | Partição | API (2) | smoke/PR |
-| [x] | Deve autenticar com a senha cadastrada quando o usuário acabou de ser criado | Estados | API | smoke/PR |
+| [x] | Deve autenticar com a senha cadastrada quando o usuário acabou de ser criado | Transição de estados | API | smoke/PR |
 | [x] | Deve recusar e indicar o campo quando falta: o nome; o e-mail; a senha; o perfil | Partição | API (4) | regression/noturno |
 | [x] | Deve recusar quando o e-mail: não pertence ao domínio @clinix.com; não tem formato válido | Partição | API (2) | regression/noturno |
-| [x] | Deve recusar quando a senha: tem 5 dígitos; tem 7 dígitos; tem letra | Limite | API (3) | regression/noturno |
-| [x] | Deve cadastrar quando o nome tem o máximo de 255 caracteres; deve recusar quando tem 256 | Limite (máximo) | API (2) | regression/noturno |
+| [x] | Deve recusar quando a senha: tem 5 dígitos; tem 7 dígitos; tem letra | Valor limite | API (3) | regression/noturno |
+| [x] | Deve cadastrar quando o nome tem o máximo de 255 caracteres; deve recusar quando tem 256 | Valor limite (máximo) | API (2) | regression/noturno |
 | [x] | Deve retornar 409 com mensagem e manter um só cadastro quando o e-mail já existe: idêntico; com letras maiúsculas | Tabela de decisão | API (2) | regression/noturno |
-| [x] | Deve recusar sem cadastrar quando: o USER tenta cadastrar (403); não há token (401) | Estados | API (2) | regression/noturno |
+| [x] | Deve recusar sem cadastrar quando: o USER tenta cadastrar (403); não há token (401) | Tabela de decisão | API (2) | regression/noturno |
 | [x] | Deve apresentar Nome, E-mail, Senha, Confirmação de senha e Perfil obrigatórios quando o formulário abre | Partição | UI | regression/noturno |
 | [x] | Deve oferecer os perfis User e Administrador quando o formulário abre | Partição | UI | regression/noturno |
 | [x] | Deve exibir sucesso e mostrar o usuário na lista quando o ADMIN preenche dados válidos | Partição | UI | smoke/PR |
 | [x] | Deve alertar e não enviar quando um campo obrigatório está vazio | Partição | UI | regression/noturno |
 | [x] | Deve exibir "As senhas precisam ser iguais." e não enviar quando a confirmação é diferente | Partição | UI | regression/noturno |
-| [x] | Deve manter só dígitos e no máximo 6 quando o ADMIN digita letras e 7 dígitos na senha | Limite (máximo) | UI | regression/noturno |
-| [x] | Deve alertar e não enviar quando a senha tem 5 dígitos | Limite (mínimo) | UI | regression/noturno |
-| [ ] | Deve informar o limite e não cadastrar quando o nome tem 256 caracteres | Limite (máximo) | UI | regression/noturno — **falha**: a tela não mostra recusas da API (mesma causa do Jira SCRUM-44) |
+| [x] | Deve manter só dígitos e no máximo 6 quando o ADMIN digita letras e 7 dígitos na senha | Valor limite (máximo) | UI | regression/noturno |
+| [x] | Deve alertar e não enviar quando a senha tem 5 dígitos | Valor limite (mínimo) | UI | regression/noturno |
+| [ ] | Deve informar o limite e não cadastrar quando o nome tem 256 caracteres | Valor limite (máximo) | UI | regression/noturno — **falha**: a tela não mostra recusas da API (mesma causa do Jira SCRUM-44) |
 | [ ] | Deve informar que o e-mail já está cadastrado quando o ADMIN usa um e-mail existente | Tabela de decisão | UI | regression/noturno — **falha**: bloqueia, mas não mostra mensagem (Jira SCRUM-44, migrado do Qase CLINIX-7 em 2026-11-28) |
 
 ## SCRUM-14 — Listar os usuários (Dashboard)
@@ -33,10 +33,10 @@ Decisões do responsável (2026-11-27), que substituem o texto das histórias at
 |---|---|---|---|---|
 | [x] | Deve listar administradores, colaboradores, ativos e inativos sem expor a senha quando o ADMIN consulta | Partição | API | smoke/PR |
 | [x] | Deve retornar 200 e lista vazia quando nenhum usuário corresponde à busca | Partição | API | regression/noturno |
-| [x] | Deve recusar a lista de usuários quando: o USER consulta (403); não há token (401) | Estados | API (2) | regression/noturno |
+| [x] | Deve recusar a lista de usuários quando: o USER consulta (403); não há token (401) | Tabela de decisão | API (2) | regression/noturno |
 | [x] | Deve abrir a lista de usuários quando o ADMIN clica em "Usuários" no menu do dashboard | Partição | UI | regression/noturno |
-| [x] | Não deve exibir o módulo Usuários quando o USER abre o dashboard | Estados | UI | regression/noturno |
-| [x] | Deve exibir acesso negado quando o USER abre /usuarios pelo endereço | Estados | UI | regression/noturno |
+| [x] | Não deve exibir o módulo Usuários quando o USER abre o dashboard | Tabela de decisão | UI | regression/noturno |
+| [x] | Deve exibir acesso negado quando o USER abre /usuarios pelo endereço | Tabela de decisão | UI | regression/noturno |
 | [x] | Deve exibir usuário, e-mail, acesso, status e os ícones de editar e excluir quando o ADMIN abre a lista | Partição | UI | smoke/PR |
 | [x] | Deve exibir "Nenhum usuário encontrado." quando a busca não encontra usuários (acento opcional) | Partição | UI | regression/noturno |
 
@@ -47,21 +47,21 @@ Decisões do responsável (2026-11-27), que substituem o texto das histórias at
 | [x] | Deve gravar nome, perfil e status com responsável e data/hora quando o ADMIN edita o usuário | Partição | API | smoke/PR |
 | [x] | Deve recusar com 409 sem alterar quando o novo e-mail pertence a outro usuário | Tabela de decisão | API | regression/noturno |
 | [x] | Deve retornar 404 quando o usuário não existe: na edição; na exclusão | Partição | API (2) | regression/noturno |
-| [x] | Deve recusar com 401 o token já emitido quando o ADMIN torna o usuário inativo | Transição de estado | API | regression/noturno |
+| [x] | Deve recusar com 401 o token já emitido quando o ADMIN torna o usuário inativo | Transição de estados | API | regression/noturno |
 | [x] | Deve recusar sem alterar quando o ADMIN tenta: tornar a si mesmo inativo; excluir a si mesmo | Tabela de decisão | API (2) | regression/noturno |
-| [x] | Deve recusar sem alterar quando o USER tenta (403) ou não há token (401): editar; excluir | Estados | API (4) | regression/noturno |
+| [x] | Deve recusar sem alterar quando o USER tenta (403) ou não há token (401): editar; excluir | Tabela de decisão | API (4) | regression/noturno |
 | [x] | Deve recusar sem alterar quando o ADMIN tenta tirar o próprio perfil de administrador | Tabela de decisão | API | regression/noturno |
-| [x] | Deve recusar sem alterar quando a edição usa: e-mail fora do domínio; nome só com espaços; nome com 256 caracteres; senha com 5 dígitos | Partição e limite | API (4) | regression/noturno |
-| [x] | Deve gravar quando o nome editado tem o máximo de 255 caracteres | Limite (máximo) | API | regression/noturno |
+| [x] | Deve recusar sem alterar quando a edição usa: e-mail fora do domínio; nome só com espaços; nome com 256 caracteres; senha com 5 dígitos | Partição + Valor limite | API (4) | regression/noturno |
+| [x] | Deve gravar quando o nome editado tem o máximo de 255 caracteres | Valor limite (máximo) | API | regression/noturno |
 | [ ] | Deve manter o usuário ativo quando a edição não envia o campo ativo | Partição | API | regression/noturno — **falha** (Jira SCRUM-47) |
-| [x] | Deve remover o registro quando o ADMIN exclui um usuário | Transição de estado | API | regression/noturno |
+| [x] | Deve remover o registro quando o ADMIN exclui um usuário | Transição de estados | API | regression/noturno |
 | [x] | Deve registrar a ação com data, hora e o ADMIN responsável quando o ADMIN: edita um usuário; exclui um usuário | Partição | API + banco (2) | regression/noturno (só PostgreSQL) |
 | [x] | Deve mostrar somente o usuário correspondente quando o ADMIN pesquisa por parte do e-mail | Partição | UI | regression/noturno |
-| [x] | Deve impedir que o ADMIN exclua a si mesmo quando abre a própria linha | Estados | UI | regression/noturno |
+| [x] | Deve impedir que o ADMIN exclua a si mesmo quando abre a própria linha | Tabela de decisão | UI | regression/noturno |
 | [x] | Deve abrir a edição com nome, e-mail, perfil e status do usuário quando o ADMIN clica no lápis | Partição | UI | regression/noturno |
 | [x] | Deve atualizar a lista quando o ADMIN salva nome e status alterados | Partição | UI | regression/noturno |
-| [x] | Deve pedir confirmação e manter o usuário quando o ADMIN cancela a exclusão | Estados | UI | regression/noturno |
-| [x] | Deve remover o usuário da lista quando o ADMIN confirma a exclusão | Transição de estado | UI | regression/noturno |
+| [x] | Deve pedir confirmação e manter o usuário quando o ADMIN cancela a exclusão | Transição de estados | UI | regression/noturno |
+| [x] | Deve remover o usuário da lista quando o ADMIN confirma a exclusão | Transição de estados | UI | regression/noturno |
 
 Massa: nome e e-mail únicos por teste, com a etiqueta de origem (`[PW] QA Usuario <10 hex>`, `qa.pw.<10 hex>@clinix.com`); a fixture `users` remove por `DELETE /users/{id}` tudo o que o teste criou, pela API ou pela tela, mesmo em falha. Os testes de "a si mesmo" usam um ADMIN temporário, para que uma falha nunca bloqueie nem apague o ADMIN do ambiente. Na UI, a sessão vem da API (token no localStorage). Nenhum dado real. 
 Prova de falha (2026-11-27), em cópias temporárias do produto:

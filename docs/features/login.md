@@ -5,20 +5,20 @@ Risco: Alto | Base: critérios da SCRUM-1 (texto do Jira relido em 2026-11-28) e
 |---|---|---|---|---|
 | [x] | Deve exibir a logo e o título quando o visitante abre a tela | Partição | UI | smoke/PR |
 | [x] | Deve aceitar o e-mail e mascarar a senha quando o usuário digita | Partição | UI | regression/noturno |
-| [x] | Deve ficar desabilitado quando: os dois campos estão vazios; só o e-mail; só a senha; senha com 5 caracteres; e-mail sem domínio | Partição e limite | UI (5) | regression/noturno |
-| [x] | Deve ficar habilitado quando: e-mail válido e senha com 6 caracteres; e-mail só com o primeiro nome | Limite | UI (2) | regression/noturno |
-| [x] | Deve exibir "Entrando" quando a validação está em andamento | Estados | UI | regression/noturno |
+| [x] | Deve ficar desabilitado quando: os dois campos estão vazios; só o e-mail; só a senha; senha com 5 caracteres; e-mail sem domínio | Partição + Valor limite | UI (5) | regression/noturno |
+| [x] | Deve ficar habilitado quando: e-mail válido e senha com 6 caracteres; e-mail só com o primeiro nome | Valor limite | UI (2) | regression/noturno |
+| [x] | Deve exibir "Entrando" quando a validação está em andamento | Transição de estados | UI | regression/noturno |
 | [x] | Deve abrir o dashboard quando as credenciais são válidas | Partição | UI | smoke/PR |
 | [x] | Deve exibir erro e permanecer no login quando: a senha está incorreta; o e-mail não está cadastrado; o e-mail tem só o primeiro nome | Partição | UI (3) | regression/noturno |
-| [ ] | Deve informar que a conta está inativa e permanecer no login quando o usuário está inativo | Estados | UI | regression/noturno — **falha** (Jira SCRUM-43) |
+| [ ] | Deve informar que a conta está inativa e permanecer no login quando o usuário está inativo | Transição de estados | UI | regression/noturno — **falha** (Jira SCRUM-43) |
 | [x] | Deve retornar token aceito em /auth/me quando as credenciais são válidas | Partição | API | smoke/PR |
 | [x] | Deve recusar com a mesma mensagem quando: a senha está incorreta; o e-mail não está cadastrado | Partição | API (2) | regression/noturno |
-| [x] | Deve recusar o acesso quando a senha tem 5 ou 7 dígitos | Limite | API (2) | regression/noturno |
+| [x] | Deve recusar o acesso quando a senha tem 5 ou 7 dígitos | Valor limite | API (2) | regression/noturno |
 | [x] | Deve recusar o acesso quando a senha tem 6 caracteres com letra | Partição | API | regression/noturno |
 | [ ] | Deve autenticar quando o usuário digita o e-mail com as maiúsculas usadas no cadastro | Partição | API | regression/noturno — **falha** (Jira SCRUM-46) |
 | [x] | Deve recusar com 401 o token adulterado quando: a assinatura foi alterada; o conteúdo foi trocado para outro usuário; o algoritmo foi trocado para none | Error guessing (segurança) | API (3) | regression/noturno |
 | [x] | Deve indicar o campo obrigatório quando falta o e-mail ou a senha | Partição | API (2) | regression/noturno |
-| [ ] | Deve recusar com conta inativa e sem token quando o usuário está inativo | Estados | API | regression/noturno — **falha** (Jira SCRUM-43) |
+| [ ] | Deve recusar com conta inativa e sem token quando o usuário está inativo | Transição de estados | API | regression/noturno — **falha** (Jira SCRUM-43) |
 
 Fora do escopo: cadastro, recuperação de senha e auditoria (história); carga (k6, depois).
 Exploratório: não realizado.

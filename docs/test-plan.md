@@ -4,13 +4,16 @@
 **Escopo atual:** login e sessão, autorização, usuários e medicamentos. Os demais entram por história do Jira.
 **Fora do escopo:** testes unitários (repositórios do produto), produção e dados reais.
 
+**Stack ativa hoje**
+
 | Nível | Ferramenta | Foco |
 |---|---|---|
-| API e contrato | Playwright + Zod | regras, erros, autorização |
-| UI ponta a ponta | Playwright | poucos fluxos críticos |
-| Acessibilidade | axe + manual (planejado) | telas principais |
-| Carga | k6 (planejado) | login e busca |
-| Exploratório e manual | charters | UX, requisito vago, risco novo |
+| API e contrato | Playwright + Zod | regras, erros, autorização, formato da resposta |
+| UI ponta a ponta | Playwright (Chromium) | poucos fluxos críticos |
+| Exploratório e manual | charters; Postman só para reproduzir falha | UX, requisito vago, risco novo |
+| Gates de qualidade | ESLint, Prettier, `tsc`, catálogo, gitleaks (`npm run verify` e CI) | código de teste confiável |
+
+**Roadmap planejado (ainda não instalado)**: carga com k6 (login e busca), acessibilidade com axe nas telas principais, contrato contra o OpenAPI do backend, Allure 3, ZAP baseline, Firefox e WebKit. Detalhes em `knowledge/architecture-and-stack.md`.
 
 **Riscos principais:** acesso indevido, sessão incorreta, perda ou alteração indevida de dados, quebra de contrato.
 **Ambientes:** H2 (rápido) e PostgreSQL 18 em Docker (decisão de liberar).

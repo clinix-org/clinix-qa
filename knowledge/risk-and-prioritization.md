@@ -4,11 +4,11 @@ Risco = impacto × probabilidade. Na dúvida entre dois níveis, use o maior.
 
 | Nível | Exemplos | Conduta |
 |---|---|---|
-| Alto | autenticação, autorização, dados sensíveis, auditoria, pagamento, fluxo crítico, contrato de API | Parar, análise curta, aguardar OK |
+| Alto | autenticação, autorização, dados sensíveis, auditoria, pagamento, fluxo crítico, contrato de API | Análise curta registrada no checklist da funcionalidade e implementação livre (`CLAUDE.md` §2). Parar e aguardar OK só se houver conflito entre história e código, critério ambíguo, dado real ou mudança fora do `clinix-qa` |
 | Médio | regra de negócio, integração, busca/paginação | Automatizar caminho principal e falhas relevantes |
 | Baixo | texto, layout, melhoria isolada | Checklist manual ou nenhum teste novo |
 
-## High-risk analysis (até 10 linhas)
+## High-risk analysis (até 10 linhas, no checklist `docs/features/<feature>.md`)
 Funcionalidade · test basis · oráculo · o que pode dar errado · cobertura existente · técnica · casos mínimos · onde roda · dúvida para decidir.
 
 ## Create a test only if

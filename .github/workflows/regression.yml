@@ -9,6 +9,7 @@ on:
     inputs:
       backend_ref: { description: Branch ou SHA do backend, default: develop }
       frontend_ref: { description: Branch ou SHA do frontend, default: develop }
+      grep: { description: 'Filtro do Playwright (ex.: @smoke, SCRUM-23)', default: '.' }
 
 permissions:
   contents: read
@@ -26,6 +27,7 @@ jobs:
       qa_ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
       backend_ref: ${{ inputs.backend_ref || 'develop' }}
       frontend_ref: ${{ inputs.frontend_ref || 'develop' }}
+      grep: ${{ inputs.grep || '.' }}
 
   # Único job com escrita: não baixa nem executa código do projeto.
   publish:

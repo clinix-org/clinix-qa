@@ -21,12 +21,22 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'setup', testMatch: 'setup/*.setup.ts', use: { baseURL: env.apiUrl, trace: 'off' } },
+    {
+      name: 'setup',
+      testMatch: 'setup/users.setup.ts',
+      use: { baseURL: env.apiUrl, trace: 'off' },
+    },
+    // Pré-checagem do frontend: separada para que rodar só a API não exija a tela no ar.
+    {
+      name: 'setup-ui',
+      testMatch: 'setup/frontend.setup.ts',
+      use: { baseURL: env.baseUrl, trace: 'off' },
+    },
     { name: 'api', testDir: './tests/api', dependencies: ['setup'], use: { baseURL: env.apiUrl } },
     {
       name: 'e2e',
       testDir: './tests/e2e',
-      dependencies: ['setup'],
+      dependencies: ['setup', 'setup-ui'],
       use: { ...devices['Desktop Chrome'], baseURL: env.baseUrl },
     },
   ],

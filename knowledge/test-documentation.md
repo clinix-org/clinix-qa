@@ -4,6 +4,7 @@ Um arquivo por funcionalidade em `docs/features/`, até uma página. Detalhes fi
 
 Markdown para documentos, JSON para massa; PDF e TXT não são versionados.
 Plano: `docs/test-plan.md`. Histórico: `docs/test-runs/AAAA-MM-DD-scrum-xx-feature.md`, a partir de `_template.md`.
+A linha **Prova de falha** do modelo é obrigatória: para cada teste novo, onde ele falhou (alvo ou commit sem a correção) e por qual motivo. Teste que nunca falhou não prova nada.
 Catálogo: `docs/test-catalog.md`, separado em API, UI e desempenho (k6). É **gerado** por `npm run docs:catalog`; nunca editar à mão. Teste novo, renomeado ou removido exige gerar de novo; a CI (`docs:check`) reprova a PR com o catálogo desatualizado.
 Registrar execução em: história testada, reteste, regressão antes de `develop` → `main` e sessão exploratória. Nunca preencher resultado não executado.
 Defeitos: Bug no Jira (seção "Jira"). O Qase fica só com casos e execuções. Falha de segurança não vai para o repositório público nem para o Qase; no Jira (privado) vai sem detalhe explorável além do necessário para corrigir.
@@ -65,6 +66,7 @@ Sem números ou IDs sequenciais. A identidade do caso é: **funcionalidade › c
 - Grupo: `test.describe` com o nome da funcionalidade ou regra. Um arquivo por comportamento: `tests/api/auth/login.spec.ts`.
 - O mesmo título vale no checklist e no código. A ordem não importa: insira o caso novo onde fizer sentido.
 - Tag diz quando/onde roda; `annotation` do tipo `story` liga à história do Jira. O código `SCRUM-xx` não entra no título.
+- `annotation` do tipo `rule` (opcional, desde 2026-12-13) liga o caso à regra que ele verifica: `{ type: 'rule', description: 'RN02' }` (várias regras: uma anotação por regra). Todo teste **novo** declara a regra quando a história numera regras ou critérios (RN, RNI, CA, P do PO); o catálogo mostra a coluna "Regra". Testes antigos sem a anotação continuam válidos.
 - `test.step` só em fluxo longo de UI, com nome da ação do usuário.
 - Bom: deve retornar 200 e um token utilizável quando o ADMIN informa credenciais válidas.
 - Fraco: deve retornar status 200 (sem condição, não prova o comportamento).
@@ -74,18 +76,21 @@ Sem números ou IDs sequenciais. A identidade do caso é: **funcionalidade › c
 ## Feature template
 ```markdown
 # <Feature> — SCRUM-xx
-Risco: Alto | Base: <critério> | Oráculo: <fonte> | Técnicas: <quais e por quê>
+Risco: Alto (P3 × I3: <motivo de cada eixo>) | Base: <critério> | Oráculo: <fonte> | Técnicas: <quais e por quê>
+Coberto no backend: <Classe de teste — o que cobre> | nenhum
 
 | OK | Comportamento esperado | Técnica | Onde | Suíte/CI |
 |---|---|---|---|---|
 | [ ] | Deve retornar 200 e token utilizável quando a credencial é válida | Partição | API | smoke/PR |
 
+Pairwise: <tabela gerada, só quando a técnica é usada>
 Fora do escopo: <...>
 Exploratório: <link da sessão>
 Riscos restantes / dúvidas: <...>
 Veredito: LIBERADO | BLOQUEADO — data, SHA backend, SHA frontend, link da execução
 ```
 `[x]` significa implementado e executado com sucesso no SHA registrado. Nunca marcar por leitura de código.
+**Verificado pelo `npm run docs:check`** (`scripts/check-features.mjs`): a linha de cabeçalho com `Risco: Alto|Médio|Baixo`, `Base:`, `Oráculo:` e `Técnicas:`; a coluna Técnica em toda tabela de casos; e cada valor da coluna dentro da lista fechada de `test-design-techniques.md`. A linha "Coberto no backend" é exigida em todo checklist novo; os 5 anteriores a 2026-12-13 estão listados no script como exceção, e a exceção sai quando o checklist ganhar a linha.
 
 ## Defect template
 Título (onde + o que + condição) · ambiente/SHA · passos mínimos · esperado e **fonte** · obtido · evidência mascarada e marcada em vermelho (seção "Jira") · `requestId` · severidade · reprodutibilidade · sugestão de correção (quando cabível).

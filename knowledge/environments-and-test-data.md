@@ -38,7 +38,7 @@ Um único fluxo; não criar outros arquivos `.env`.
 - `tests/setup/users.setup.ts` cria e ajusta `user` e `inactive`; é idempotente nos dois bancos.
 - Estes três são somente leitura. Teste que altera usuário cria o próprio.
 - Massa nova recebida: converter para JSON sintético em `test-data/`. Se vier com senha ou dado real, parar e avisar.
-- Alvo padrão da suíte completa: containers com PostgreSQL e tela em 8091 (`BASE_URL=http://localhost:8091`); ao final, `@smoke` em H2. Se o `.env` apontar `BASE_URL` para a 5173 e o Vite não estiver no ar, a UI falha com conexão recusada (problema de ambiente, não do produto).
+- Alvo padrão da suíte completa: containers com PostgreSQL e tela em 8091 (`BASE_URL=http://localhost:8091`); ao final, `@smoke` em H2. O `.env` gerado pelo `npm run env:init` já usa a 8091; a 5173 é troca opcional para o Vite. Se o endereço não responder, o projeto `setup-ui` para a suíte de UI em 1–2 s com `Frontend não responde em <URL> (Docker = 8091, Vite = 5173)` (problema de ambiente, não do produto); o projeto `setup` faz o mesmo para a API.
 - Massa de medicamentos: nome único por teste (`[PW] QA Medicamento <8 hex>`), removida pela fixture `medications` ao final, mesmo em falha. Na UI, a sessão vem da API (`signInAs`).
 
 ### Etiqueta de origem (decisão do responsável em 2026-11-29)

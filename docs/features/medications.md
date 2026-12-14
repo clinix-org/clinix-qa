@@ -5,28 +5,28 @@ Plano aprovado pelo responsável em 2026-11-26 (API e UI). Testado contra backen
 | OK | Comportamento esperado | Técnica | Onde | Suíte/CI |
 |---|---|---|---|---|
 | [x] | Deve retornar 201, estoque zero, data/hora e responsável quando o ADMIN cadastra um medicamento válido | Partição | API | smoke/PR |
-| [x] | Deve recusar sem cadastrar quando: o USER tenta cadastrar (403); não há token (401) | Estados | API (2) | regression/noturno |
-| [x] | Deve recusar quando a dosagem é: zero; negativa | Limite | API (2) | regression/noturno |
-| [x] | Deve cadastrar quando a dosagem é a menor positiva aceita (0.000001) | Limite | API | regression/noturno |
-| [x] | Deve cadastrar quando: o nome tem o máximo de 200 caracteres; há o máximo de 30 princípios ativos; a dosagem tem 12 dígitos inteiros | Limite (máximo) | API (3) | regression/noturno |
-| [x] | Deve recusar quando: o nome tem 201 caracteres; a lista de princípios ativos está vazia; há 31 princípios ativos; a dosagem tem 13 dígitos inteiros; a dosagem tem 7 casas decimais | Limite (máximo) | API (5) | regression/noturno |
+| [x] | Deve recusar sem cadastrar quando: o USER tenta cadastrar (403); não há token (401) | Tabela de decisão | API (2) | regression/noturno |
+| [x] | Deve recusar quando a dosagem é: zero; negativa | Valor limite | API (2) | regression/noturno |
+| [x] | Deve cadastrar quando a dosagem é a menor positiva aceita (0.000001) | Valor limite | API | regression/noturno |
+| [x] | Deve cadastrar quando: o nome tem o máximo de 200 caracteres; há o máximo de 30 princípios ativos; a dosagem tem 12 dígitos inteiros | Valor limite (máximo) | API (3) | regression/noturno |
+| [x] | Deve recusar quando: o nome tem 201 caracteres; a lista de princípios ativos está vazia; há 31 princípios ativos; a dosagem tem 13 dígitos inteiros; a dosagem tem 7 casas decimais | Valor limite (máximo) | API (5) | regression/noturno |
 | [x] | Deve indicar o campo obrigatório quando falta: o nome; o princípio ativo; a dosagem; a unidade; a categoria; a apresentação; o fabricante | Partição | API (7) | regression/noturno |
 | [x] | Deve recusar quando a opção não pertence à lista de: unidade; categoria; apresentação | Partição | API (3) | regression/noturno |
 | [x] | Deve retornar as listas de unidades, categorias e apresentações quando o usuário está autenticado | Partição | API | regression/noturno |
 | [x] | Deve retornar 409 e "Medicamento já cadastrado." quando nome, dosagem e unidade já existem | Tabela de decisão | API | smoke/PR |
 | [x] | Deve cadastrar quando o nome é igual e muda: a dosagem; a unidade | Tabela de decisão | API (2) | regression/noturno |
 | [x] | Deve aparecer na listagem quando o cadastro é concluído | Partição | API | regression/noturno |
-| [x] | Deve exibir "Novo Medicamento" quando o ADMIN abre a lista | Estados | UI | smoke/PR |
-| [x] | Não deve exibir "Novo Medicamento" quando o USER abre a lista | Estados | UI | regression/noturno |
+| [x] | Deve exibir "Novo Medicamento" quando o ADMIN abre a lista | Tabela de decisão | UI | smoke/PR |
+| [x] | Não deve exibir "Novo Medicamento" quando o USER abre a lista | Tabela de decisão | UI | regression/noturno |
 | [x] | Deve apresentar os campos obrigatórios e as listas de opções quando o formulário abre | Partição | UI | regression/noturno |
 | [x] | Deve alertar e não enviar quando há campo obrigatório vazio | Partição | UI | regression/noturno |
-| [x] | Deve alertar e não enviar quando a dosagem é zero | Limite | UI | regression/noturno — alerta da tela e nenhum POST |
-| [x] | Deve aceitar no máximo 200 caracteres quando o nome digitado passa do limite | Limite (máximo) | UI | regression/noturno |
-| [x] | Deve aceitar o valor no campo quando a dosagem tem: 12 dígitos inteiros; 6 casas decimais | Limite (máximo) | UI (2) | regression/noturno — cadastra pela tela |
-| [x] | Deve alertar e não enviar quando a dosagem tem: 13 dígitos inteiros; 7 casas decimais | Limite (máximo) | UI (2) | regression/noturno — alerta da tela e nenhum POST |
+| [x] | Deve alertar e não enviar quando a dosagem é zero | Valor limite | UI | regression/noturno — alerta da tela e nenhum POST |
+| [x] | Deve aceitar no máximo 200 caracteres quando o nome digitado passa do limite | Valor limite (máximo) | UI | regression/noturno |
+| [x] | Deve aceitar o valor no campo quando a dosagem tem: 12 dígitos inteiros; 6 casas decimais | Valor limite (máximo) | UI (2) | regression/noturno — cadastra pela tela |
+| [x] | Deve alertar e não enviar quando a dosagem tem: 13 dígitos inteiros; 7 casas decimais | Valor limite (máximo) | UI (2) | regression/noturno — alerta da tela e nenhum POST |
 | [x] | Deve preservar o valor decimal quando o ADMIN digita 500,5 na dosagem | Error guessing | UI | regression/noturno — regressão do Jira SCRUM-48 (corrigido) |
-| [x] | Deve recusar sem alterar quando o USER (403) ou sem token (401) tenta editar um medicamento (SCRUM-23 RN01) | Estados | API (2) | regression/noturno |
-| [x] | Deve recusar sem excluir quando o USER (403) ou sem token (401) tenta excluir um medicamento (SCRUM-25) | Estados | API (2) | regression/noturno |
+| [x] | Deve recusar sem alterar quando o USER (403) ou sem token (401) tenta editar um medicamento (SCRUM-23 RN01) | Tabela de decisão | API (2) | regression/noturno |
+| [x] | Deve recusar sem excluir quando o USER (403) ou sem token (401) tenta excluir um medicamento (SCRUM-25) | Tabela de decisão | API (2) | regression/noturno |
 | [x] | Deve exibir sucesso e mostrar o medicamento na lista quando todos os campos são válidos | Partição | UI | smoke/PR |
 | [x] | Deve exibir "Medicamento já cadastrado." quando o medicamento já existe | Tabela de decisão | UI | regression/noturno |
 

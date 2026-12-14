@@ -1,7 +1,8 @@
-// Lê o resultado do Playwright e gera o resumo e o cartão do README.
-// Uso: node scripts/results.mjs summary | card <pasta>
+// Lê o resultado do Playwright e gera o resumo, o cartão do README e a decisão do gate.
+// Uso: node scripts/results.mjs summary | card <pasta> | gate
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { collect, decide } from './lib/gate.mjs';
 
 const file = 'test-results/results.json';
 const [mode, outDir] = process.argv.slice(2);
@@ -14,33 +15,14 @@ const MAX_CARD_FAILURES = 6;
 const MAX_TITLE = 104;
 const empty = () => ({ total: 0, passed: 0, failed: 0, error: 0, blocked: 0 });
 
-function classify(test) {
-  if (test.status === 'skipped') return 'blocked';
-  if (test.status !== 'unexpected') return 'passed';
-  const last = test.results.at(-1);
-  const messages = (last?.errors ?? []).map((e) => e.message ?? '').join('\n');
-  // Verificação reprovada cita expect(); o resto é falha de ambiente, massa ou código.
-  return messages.replace(/\u001b\[[0-9;]*m/g, '').includes('expect(') ? 'failed' : 'error';
-}
-
-function collect(suites, path = []) {
-  return suites.flatMap((suite) => [
-    ...(suite.specs ?? []).flatMap((spec) =>
-      spec.tests.map((t) => ({
-        project: t.projectName,
-        result: classify(t),
-        title: [...path, spec.title].join(' › '),
-        name: spec.title,
-        // annotation { type: 'defect' }: falha já registrada como defeito aberto.
-        defect: (t.annotations ?? []).find((a) => a.type === 'defect')?.description ?? null,
-      })),
-    ),
-    ...(suite.suites ?? []).flatMap((child) => collect([child], [...path, child.title])),
-  ]);
-}
-
 if (!existsSync(file)) {
   if (mode === 'card') throw new Error('Sem resultados: o cartão não será publicado.');
+  if (mode === 'gate') {
+    console.error(
+      'Gate vermelho: os testes não chegaram a executar (sem test-results/results.json).',
+    );
+    process.exit(1);
+  }
   console.log('## Resultado\n\nOs testes não chegaram a executar.');
   process.exit(0);
 }
@@ -58,7 +40,9 @@ const sum = rows.reduce((acc, row) => {
   for (const key of Object.keys(acc)) acc[key] += row[key];
   return acc;
 }, empty());
-const setupOk = tests.filter((t) => t.project === 'setup').every((t) => t.result === 'passed');
+const setupOk = tests
+  .filter((t) => t.project.startsWith('setup'))
+  .every((t) => t.result === 'passed');
 const ok = sum.total > 0 && sum.passed === sum.total && setupOk;
 const rate = (r) => (r.total ? `${Math.floor((100 * r.passed) / r.total)}%` : '–');
 const short = (project) => types.find((t) => t.project === project)?.short ?? project;
@@ -75,11 +59,21 @@ const failures = tests
 failures.sort((a, b) => Number(Boolean(a.defect)) - Number(Boolean(b.defect)));
 // Marcado como defeito e aprovado: o defeito pode ter sido corrigido; a marcação deve sair.
 const fixed = tests.filter((t) => t.defect && t.result === 'passed');
-const verdict = ok ? 'Aprovado' : 'Reprovado';
+const gate = decide(tests);
+const known = gate.knownFailures.length;
+const verdict = gate.pass
+  ? known
+    ? `Aprovado · ${known} defeito(s) conhecido(s)`
+    : 'Aprovado'
+  : 'Reprovado';
 const failureNote = (f) => (f.defect ? `defeito conhecido: ${f.defect}` : 'NOVA');
 
 if (mode === 'summary') {
-  console.log(`## ${ok ? '✅ Passou' : '❌ Falhou'}\n`);
+  console.log(
+    gate.pass
+      ? `## ✅ Gate verde${known ? ` (${known} defeito(s) conhecido(s) falhando)` : ''}\n`
+      : `## ❌ Gate vermelho: ${gate.reasons.join('; ')}\n`,
+  );
   console.log('| Tipo | Total | Aprovados | Reprovados | Erros | Bloqueados | Sucesso |');
   console.log('|---|---|---|---|---|---|---|');
   for (const r of [...rows, { label: '**Total**', ...sum }]) {
@@ -174,7 +168,7 @@ text{font:14px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
 </style>
 <rect x=".5" y=".5" width="899" height="${height - 1}" rx="10" class="bg"/>
 ${text(24, 42, `${sum.passed} de ${sum.total} testes aprovados`, 'title', 'start')}
-${text(876, 42, `● ${verdict}`, `b ${ok ? 'good' : 'bad'}`, 'end')}
+${text(876, 42, `● ${verdict}`, `b ${gate.pass ? 'good' : 'bad'}`, 'end')}
 <rect x="24" y="60" width="852" height="8" rx="4" class="${sum.total ? 'track' : 'none'}"/>
 <rect x="24" y="60" width="${barWidth.toFixed(1)}" height="8" rx="4" class="good"/>
 ${text(24, 108, 'Tipo', 'head', 'start')}${columns.map(([, label, x]) => text(x, 108, label, 'head')).join('')}${text(840, 108, 'Sucesso', 'head')}
@@ -192,8 +186,25 @@ ${text(24, footerY, `${when} (Brasília) · ${DATABASE} · backend ${BACKEND_SHA
   writeFileSync(join(outDir, 'results.svg'), svg);
   writeFileSync(
     join(outDir, 'results.json'),
-    `${JSON.stringify({ when: new Date().toISOString(), ok, verdict, total: sum, types: rows, failures, database: DATABASE, backend: BACKEND_SHA, frontend: FRONTEND_SHA, qa: QA_SHA, run: RUN_ID || null }, null, 2)}\n`,
+    `${JSON.stringify({ when: new Date().toISOString(), ok, gate: gate.pass, verdict, total: sum, types: rows, failures, database: DATABASE, backend: BACKEND_SHA, frontend: FRONTEND_SHA, qa: QA_SHA, run: RUN_ID || null }, null, 2)}\n`,
   );
+} else if (mode === 'gate') {
+  const list = (label, items) =>
+    items.length &&
+    console.log(
+      [`${label}:`, ...items.map((t) => `- ${t.title}${t.defect ? ` — ${t.defect}` : ''}`)].join(
+        '\n',
+      ),
+    );
+  list('Falhas novas', gate.newFailures);
+  list('Marcados como defeito que passaram (remover a marcação)', gate.fixedDefects);
+  list('Defeitos conhecidos falhando (não bloqueiam)', gate.knownFailures);
+  list('Flaky: passaram só na nova tentativa (investigar; não bloqueiam)', gate.flaky);
+  if (!gate.pass) {
+    console.error(`Gate vermelho: ${gate.reasons.join('; ')}.`);
+    process.exit(1);
+  }
+  console.log('Gate verde: nenhuma falha nova e nenhum defeito marcado passou.');
 } else {
-  throw new Error('Informe summary ou card <pasta>.');
+  throw new Error('Informe summary, card <pasta> ou gate.');
 }

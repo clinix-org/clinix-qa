@@ -13,6 +13,7 @@ Backend: <branch> @ <SHA> | Frontend: <branch> @ <SHA> | QA: <branch> @ <SHA>
 | Manual/exploratório | | | | |
 
 Checklist: `../features/<feature>.md`
+Prova de falha: falhou em <alvo/commit> pelo motivo <motivo> (um por teste novo, ou "sem teste novo")
 Defeitos (Jira): <SCRUM-xx ou nenhum>
 Não testado e por quê: <...>
 Riscos restantes: <...>

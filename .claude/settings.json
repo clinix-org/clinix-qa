@@ -8,7 +8,8 @@
       "Bash(git push origin fix/*)", "Bash(git push origin refactor/*)", "Bash(git push origin chore/*)",
       "Bash(gh pr view *)", "Bash(gh pr checks *)", "Bash(gh pr list *)", "Bash(gh pr diff *)",
       "Bash(gh pr create --base develop *)", "Bash(gh run view *)", "Bash(gh run list *)",
-      "Bash(git status*)", "Bash(git log *)", "Bash(git diff *)", "Bash(git switch *)"
+      "Bash(git status*)", "Bash(git log *)", "Bash(git diff *)", "Bash(git switch *)",
+      "Bash(/mnt/NAS/qa/clinix/qa-ops/postman/subir-frontend-pr-local.sh *)"
     ],
     "ask": [
       "Bash(git merge *)", "Bash(git rebase *)", "Bash(git tag *)", "Bash(git reset *)", "Bash(git clean *)",

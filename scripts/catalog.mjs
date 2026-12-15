@@ -31,11 +31,14 @@ function listPlaywright() {
   const walk = (suite, groups) => {
     for (const spec of suite.specs ?? []) {
       for (const t of spec.tests) {
-        if (t.projectName === 'setup') continue;
+        // Projetos setup e setup-ui preparam e conferem o ambiente; não são casos.
+        if (t.projectName.startsWith('setup')) continue;
         const note = (type) => t.annotations.find((a) => a.type === type)?.description;
         cases.push({
           type: t.projectName,
           story: note('story') ?? null,
+          // annotation { type: 'rule' } (opcional): regra ou critério da história que o caso verifica.
+          rules: t.annotations.filter((a) => a.type === 'rule').map((a) => a.description),
           feature: groups[0]?.split(' › ')[0] ?? '',
           group: groups.join(' › '),
           title: spec.title,
@@ -55,7 +58,7 @@ function listPlaywright() {
   return cases;
 }
 
-// Cabeçalho dos scripts k6:  // story: SCRUM-xx  |  // feature: Login  |  // case: deve ... quando ...
+// Cabeçalho dos scripts k6:  // story: SCRUM-xx  |  // feature: Login  |  // rule: RN01  |  // case: deve ... quando ...
 function listK6() {
   if (!existsSync(PERF_DIR)) return [];
   const files = readdirSync(PERF_DIR, { recursive: true })
@@ -70,6 +73,7 @@ function listK6() {
     return header('case').map((title) => ({
       type: 'k6',
       story: header('story')[0] ?? null,
+      rules: header('rule'),
       feature: header('feature')[0] ?? f,
       group: header('feature')[0] ?? f,
       title,
@@ -126,8 +130,8 @@ function render(cases) {
       out.push(
         `### ${name}`,
         '',
-        '| Grupo | Caso | Suíte | Crítico | Código |',
-        '|---|---|---|---|---|',
+        '| Grupo | Caso | Regra | Suíte | Crítico | Código |',
+        '|---|---|---|---|---|---|',
       );
       for (const c of sections.get(name)) {
         const group =
@@ -135,9 +139,14 @@ function render(cases) {
             .split(' › ')
             .slice(c.environment ? 0 : 1)
             .join(' › ') || c.group;
-        const link = `[${c.file.split('/').at(-1)}:${c.line}](${relative('docs', c.file)}#L${c.line})`;
+        // Sem número de linha: o catálogo só muda quando um caso é criado, renomeado, movido ou
+        // retagueado. O título identifica o caso dentro do arquivo.
+        const link = `[${c.file.split('/').at(-1)}](${relative('docs', c.file)})`;
         const critical = c.tags.includes('critical') ? 'sim' : '';
-        out.push(`| ${cell(group)} | ${cell(c.title)} | ${suiteOf(c)} | ${critical} | ${link} |`);
+        const rules = c.rules.join(', ');
+        out.push(
+          `| ${cell(group)} | ${cell(c.title)} | ${cell(rules)} | ${suiteOf(c)} | ${critical} | ${link} |`,
+        );
       }
       out.push('');
     }

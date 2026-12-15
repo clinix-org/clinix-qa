@@ -1,39 +1,7 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { z } from 'zod';
+import { query } from './postgres.ts';
 
-const run = promisify(execFile);
-
-/**
- * Container do PostgreSQL do próprio projeto (`container_name` no Compose do backend), o
- * mesmo local e na CI. Não há API nem tela para ler o log; a leitura é só SELECT, com as
- * credenciais que o próprio container já tem (nenhuma senha passa pelo QA).
- */
-const CONTAINER = 'clinix-saude-postgres';
-
-/** Executa uma consulta somente leitura e devolve a primeira coluna da primeira linha. */
-async function query(sql: string): Promise<string> {
-  try {
-    const { stdout } = await run(
-      'docker',
-      [
-        'exec',
-        CONTAINER,
-        'sh',
-        '-c',
-        'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -c "$0"',
-        sql,
-      ],
-      { timeout: 10_000 },
-    );
-    return stdout.trim();
-  } catch (error) {
-    throw new Error(
-      `Consulta ao banco falhou: o log só pode ser lido com a API usando o PostgreSQL do ` +
-        `container ${CONTAINER} (opção 2 do backend). ${(error as Error).message}`,
-    );
-  }
-}
+// Não há API nem tela para ler o log: a leitura é feita no PostgreSQL (ver postgres.ts).
 
 /** Registro de `system_logs`; `performedAt` vem sem fuso (relógio do container, UTC). */
 export const systemLogSchema = z.object({

@@ -1,6 +1,7 @@
 import { test, expect } from '../../../src/fixtures/test.ts';
 import { getUser, newUser } from '../../../src/data/users.ts';
-import { apiErrorSchema } from '../../../src/schemas/auth.ts';
+import { EMAIL_PREFIX } from '../../../src/data/source-tag.ts';
+import { apiErrorSchema, JWT_PATTERN, loginResponseSchema } from '../../../src/schemas/auth.ts';
 import { serverInstant, userSchema } from '../../../src/schemas/users.ts';
 
 const story = { type: 'story', description: 'SCRUM-15' };
@@ -66,7 +67,7 @@ test.describe(
       const response = await api.login(data.usuario, '135790');
 
       expect(response.status()).toBe(200);
-      expect(((await response.json()) as { token: string }).token).toBeTruthy();
+      expect(loginResponseSchema.parse(await response.json()).token).toMatch(JWT_PATTERN);
     });
   },
 );
@@ -101,6 +102,43 @@ test.describe(
         expect(await users.countMatching(data[lookup])).toBe(0);
       });
     }
+  },
+);
+
+// Limite máximo do nome: 255 caracteres (oráculo: código, @Size no cadastro; a confirmar na história).
+const NAME_MAX = 255;
+const nameWithLength = (base: string, length: number) => `${base} `.padEnd(length, 'x');
+
+test.describe(
+  'Cadastro de usuários › tamanho do nome',
+  { tag: ['@api', '@regression'], annotation: story },
+  () => {
+    test('deve cadastrar quando o nome tem o máximo de 255 caracteres', async ({ api, users }) => {
+      const data = newUser();
+      const nome = nameWithLength(data.nome, NAME_MAX);
+
+      const response = await users.create(users.adminToken, { ...data, nome });
+
+      expect(response.status()).toBe(201);
+      const { id } = userSchema.parse(await response.json());
+      const reread = userSchema.parse(await (await api.getUserById(users.adminToken, id)).json());
+      expect(reread.nome).toHaveLength(NAME_MAX);
+    });
+
+    test('deve recusar e indicar o nome quando ele tem 256 caracteres', async ({ users }) => {
+      const data = newUser();
+
+      const response = await users.create(users.adminToken, {
+        ...data,
+        nome: nameWithLength(data.nome, NAME_MAX + 1),
+      });
+
+      expect(response.status()).toBe(400);
+      const error = apiErrorSchema.parse(await response.json());
+      expect(error.code).toBe('VALIDATION_ERROR');
+      expect(error.fields).toEqual({ nome: 'O nome deve ter no máximo 255 caracteres.' });
+      expect(await users.countMatching(data.usuario)).toBe(0);
+    });
   },
 );
 
@@ -174,7 +212,7 @@ test.describe(
       { condition: 'idêntico', toEmail: (email: string) => email },
       {
         condition: 'com letras maiúsculas',
-        toEmail: (email: string) => email.replace('qa.tmp', 'QA.Tmp'),
+        toEmail: (email: string) => email.replace(EMAIL_PREFIX, 'QA.PW.'),
       },
     ];
     for (const { condition, toEmail } of variants) {

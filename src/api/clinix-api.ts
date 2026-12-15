@@ -47,6 +47,33 @@ export class ClinixApi {
     return this.request.get('/medications/options', { headers: auth(token) });
   }
 
+  /**
+   * PUT /medications/{id}. `updatedAt` é a data da última alteração que o cliente leu (o
+   * frontend envia como parâmetro de consulta); sem ela, a requisição vai sem o parâmetro.
+   */
+  updateMedication(token: string | null, id: number, data: unknown, updatedAt?: string) {
+    return this.request.put(`/medications/${id}`, {
+      headers: auth(token),
+      data,
+      ...(updatedAt === undefined ? {} : { params: { updatedAt } }),
+    });
+  }
+
+  /** DELETE cru, para testar a autorização; a limpeza de massa usa `deleteMedication`. */
+  deleteMedicationRequest(token: string | null, id: number) {
+    return this.request.delete(`/medications/${id}`, { headers: auth(token) });
+  }
+
+  /** GET em qualquer caminho autenticado (ex.: rota inexistente). */
+  getPath(token: string | null, path: string) {
+    return this.request.get(path, { headers: auth(token) });
+  }
+
+  /** GET /auth/me com um token qualquer (inclusive adulterado). */
+  me(token: string | null) {
+    return this.request.get('/auth/me', { headers: auth(token) });
+  }
+
   /** Limpeza de massa; usado pela fixture, não é comportamento testado (sem história). */
   async deleteMedication(token: string, id: number): Promise<void> {
     const response = await this.request.delete(`/medications/${id}`, { headers: auth(token) });

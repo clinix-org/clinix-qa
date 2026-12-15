@@ -1,5 +1,6 @@
 import { test, expect } from '../../../src/fixtures/test.ts';
 import { getUser, newUser } from '../../../src/data/users.ts';
+import { taggedEmail } from '../../../src/data/source-tag.ts';
 
 const listStory = { type: 'story', description: 'SCRUM-14' };
 const searchStory = { type: 'story', description: 'SCRUM-16' };
@@ -92,7 +93,7 @@ test.describe('Gestão de usuários › pesquisa na tela', { tag: ['@ui', '@regr
     { annotation: searchStory },
     async ({ signInAs, users, usersPage }) => {
       const code = crypto.randomUUID().replaceAll('-', '').slice(0, 10);
-      const target = await users.seed(newUser({ usuario: `qa.tela${code}@clinix.com` }));
+      const target = await users.seed(newUser({ usuario: taggedEmail(`tela${code}`) }));
       await signInAs('admin');
 
       await usersPage.openFiltered(`TELA${code.toUpperCase()}`);

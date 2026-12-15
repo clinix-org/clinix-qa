@@ -127,6 +127,145 @@ test.describe(
   },
 );
 
+// Limites máximos (oráculo: código — @Size, @Digits e colunas do banco; a confirmar na SCRUM-21).
+const DOSAGE_MESSAGE = 'A dosagem aceita até 12 dígitos inteiros e 6 decimais.';
+const ingredients = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    name: `Princípio QA ${index + 1}`,
+    dosage: index + 1,
+    unitMeasurement: 'mg',
+  }));
+
+test.describe(
+  'Cadastro de medicamentos › tamanho do nome',
+  { tag: ['@api', '@regression'], annotation: story },
+  () => {
+    test('deve cadastrar quando o nome tem o máximo de 200 caracteres', async ({
+      api,
+      medications,
+    }) => {
+      const base = newMedication();
+      const data = { ...base, medicationName: `${base.medicationName} `.padEnd(200, 'x') };
+
+      const response = await medications.create(medications.adminToken, data);
+
+      expect(response.status()).toBe(201);
+      const { id } = medicationSchema.parse(await response.json());
+      const reread = medicationSchema.parse(
+        await (await api.getMedication(medications.adminToken, id)).json(),
+      );
+      expect(reread.medicationName).toBe(data.medicationName);
+    });
+
+    test('deve recusar e indicar o nome quando ele tem 201 caracteres', async ({ medications }) => {
+      const base = newMedication();
+      const data = { ...base, medicationName: `${base.medicationName} `.padEnd(201, 'x') };
+
+      const response = await medications.create(medications.adminToken, data);
+
+      expect(response.status()).toBe(400);
+      const error = apiErrorSchema.parse(await response.json());
+      expect(error.code).toBe('VALIDATION_ERROR');
+      expect(error.fields).toEqual({ medicationName: 'O nome deve ter até 200 caracteres.' });
+      expect(await medications.countByName(data.medicationName)).toBe(0);
+    });
+  },
+);
+
+test.describe(
+  'Cadastro de medicamentos › quantidade de princípios ativos',
+  { tag: ['@api', '@regression'], annotation: story },
+  () => {
+    test('deve cadastrar quando há o máximo de 30 princípios ativos', async ({
+      api,
+      medications,
+    }) => {
+      const data = newMedication({ activeIngredient: ingredients(30) });
+
+      const response = await medications.create(medications.adminToken, data);
+
+      expect(response.status()).toBe(201);
+      const { id } = medicationSchema.parse(await response.json());
+      const reread = medicationSchema.parse(
+        await (await api.getMedication(medications.adminToken, id)).json(),
+      );
+      expect(reread.activeIngredient).toHaveLength(30);
+    });
+
+    const refused = [
+      {
+        condition: 'a lista de princípios ativos está vazia',
+        count: 0,
+        message: 'Informe pelo menos um princípio ativo.',
+      },
+      {
+        condition: 'há 31 princípios ativos',
+        count: 31,
+        message: 'Informe no máximo 30 princípios ativos.',
+      },
+    ];
+    for (const { condition, count, message } of refused) {
+      test(`deve recusar quando ${condition}`, async ({ medications }) => {
+        const data = newMedication({ activeIngredient: ingredients(count) });
+
+        const response = await medications.create(medications.adminToken, data);
+
+        expect(response.status()).toBe(400);
+        const error = apiErrorSchema.parse(await response.json());
+        expect(error.code).toBe('VALIDATION_ERROR');
+        expect(error.fields).toEqual({ activeIngredient: message });
+        expect(await medications.countByName(data.medicationName)).toBe(0);
+      });
+    }
+  },
+);
+
+test.describe(
+  'Cadastro de medicamentos › precisão da dosagem',
+  { tag: ['@api', '@regression'], annotation: story },
+  () => {
+    test('deve cadastrar quando a dosagem tem 12 dígitos inteiros', async ({
+      api,
+      medications,
+    }) => {
+      const data = newMedication({
+        activeIngredient: [
+          { name: 'Princípio QA', dosage: 999_999_999_999, unitMeasurement: 'mg' },
+        ],
+      });
+
+      const response = await medications.create(medications.adminToken, data);
+
+      expect(response.status()).toBe(201);
+      const { id } = medicationSchema.parse(await response.json());
+      const reread = medicationSchema.parse(
+        await (await api.getMedication(medications.adminToken, id)).json(),
+      );
+      expect(reread.activeIngredient[0]?.dosage).toBe(999_999_999_999);
+    });
+
+    const refused = [
+      { condition: 'tem 13 dígitos inteiros', dosage: 9_999_999_999_999 },
+      { condition: 'tem 7 casas decimais', dosage: 0.0000001 },
+    ];
+    for (const { condition, dosage } of refused) {
+      test(`deve recusar quando a dosagem ${condition}`, async ({ medications }) => {
+        const data = newMedication({
+          activeIngredient: [{ name: 'Princípio QA', dosage, unitMeasurement: 'mg' }],
+        });
+
+        const response = await medications.create(medications.adminToken, data);
+
+        expect(response.status()).toBe(400);
+        const error = apiErrorSchema.parse(await response.json());
+        expect(error.code).toBe('VALIDATION_ERROR');
+        expect(error.fields).toEqual({ 'activeIngredient[0].dosage': DOSAGE_MESSAGE });
+        expect(await medications.countByName(data.medicationName)).toBe(0);
+      });
+    }
+  },
+);
+
 test.describe(
   'Cadastro de medicamentos › campos obrigatórios',
   { tag: ['@api', '@regression'], annotation: story },

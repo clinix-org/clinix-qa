@@ -60,3 +60,17 @@ No `.env` criado, preencha:
 | Interface web (Playwright) | `BASE_URL=http://localhost:8091 npm run test:e2e` |
 | Desempenho (k6) | Em breve |
 | Abrir o relatório | `npm run report` |
+
+## Contribuir
+
+Uma vez por clone, ative o pre-commit versionado (bloqueia commit em `develop`, `main` e `results` e roda lint e typecheck):
+
+```bash
+npm run setup:hooks
+```
+
+| Gate | Comando |
+| :--- | :--- |
+| Tudo antes do push (lint sem avisos, formatação, typecheck, catálogo, testes das travas, gitleaks via Docker) | `npm run verify` |
+| Teste novo ou alterado: 3 repetições seguidas, sem retry | `npm run test:flake -- <arquivo ou --grep>` |
+| Atualizar o catálogo depois de criar, renomear ou retaguear teste | `npm run docs:catalog` |

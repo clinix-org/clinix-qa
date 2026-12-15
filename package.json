@@ -13,12 +13,18 @@
     "test:e2e": "playwright test --project=e2e",
     "report": "playwright show-report",
     "docs:catalog": "node scripts/catalog.mjs",
-    "docs:check": "node scripts/catalog.mjs --check",
-    "lint": "eslint .",
+    "docs:check": "node scripts/catalog.mjs --check && node scripts/check-features.mjs",
+    "lint": "eslint . --max-warnings 0",
     "format": "prettier --write \"**/*.{ts,mjs,json}\"",
     "format:check": "prettier --check \"**/*.{ts,mjs,json}\"",
     "typecheck": "tsc --noEmit",
-    "check": "npm run lint && npm run format:check && npm run typecheck"
+    "check": "npm run lint && npm run format:check && npm run typecheck",
+    "test:flake": "playwright test --repeat-each=3 --retries=0",
+    "test:hooks": "node --test \".claude/hooks/test/*.test.mjs\"",
+    "test:scripts": "node --test \"scripts/test/*.test.mjs\"",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "setup:hooks": "git config core.hooksPath .githooks",
+    "verify": "npm run check && npm run docs:check && npm run test:hooks && npm run test:scripts && npm run check:secrets"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

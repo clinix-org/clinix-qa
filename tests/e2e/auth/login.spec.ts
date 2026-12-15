@@ -136,7 +136,7 @@ test.describe(
     test(
       'deve informar que a conta está inativa e permanecer no login quando o usuário está inativo',
       // Defeito aberto: o cartão do README mostra a falha como conhecida. Remover ao corrigir.
-      { annotation: { type: 'defect', description: 'Qase CLINIX-1' } },
+      { annotation: { type: 'defect', description: 'Jira SCRUM-43' } },
       async ({ page, loginPage }) => {
         const inactive = getUser('inactive');
         await loginPage.open();

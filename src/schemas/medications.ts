@@ -17,6 +17,9 @@ export const medicationSchema = z.object({
   status: z.string().min(1),
   createdAt: z.iso.datetime({ offset: true }),
   createdBy: z.string().min(1),
+  // Última alteração (SCRUM-23, PR clinix-backend #18); a develop ainda não devolve.
+  updatedAt: z.iso.datetime({ offset: true }).optional(),
+  updatedBy: z.string().min(1).optional(),
 });
 
 export const medicationPageSchema = z.object({

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { tagged } from './source-tag.ts';
 
 export type IngredientPayload = { name: string; dosage: number; unitMeasurement: string };
 export type MedicationPayload = {
@@ -14,7 +15,7 @@ export type MedicationPayload = {
  * cadastros do banco, e as contagens de páginas ficam previsíveis.
  */
 export function newPrefix(label = 'QA Pagina'): string {
-  return `${label} ${randomUUID().slice(0, 8)}`;
+  return tagged(`${label} ${randomUUID().slice(0, 8)}`);
 }
 
 /** Cadastros com o mesmo prefixo e o sufixo informado; dosagem distinta evita a duplicidade. */
@@ -33,11 +34,11 @@ export function medicationsNamed(prefix: string, suffixes: string[]): Medication
  */
 export function newMedication(overrides: Partial<MedicationPayload> = {}): MedicationPayload {
   return {
-    medicationName: `QA Medicamento ${randomUUID().slice(0, 8)}`,
+    medicationName: tagged(`QA Medicamento ${randomUUID().slice(0, 8)}`),
     activeIngredient: [{ name: 'Princípio QA', dosage: 500, unitMeasurement: 'mg' }],
     category: 'ANALGESIC',
     presentationFormat: 'TABLET',
-    manufacturer: 'Fabricante QA',
+    manufacturer: tagged('Fabricante QA'),
     ...overrides,
   };
 }

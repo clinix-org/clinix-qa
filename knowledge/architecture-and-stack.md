@@ -13,7 +13,7 @@
 | Relatório | HTML + JUnit + JSON do Playwright; cartão `results.svg` na branch `results` | equipe e CI |
 | Gestão de testes | Qase Free como espelho; repositório é a fonte | ver `test-documentation.md` |
 | Agentes de IA | Playwright Test Agents, quando útil | ver `playwright-agents.md` |
-| Reprodução manual | Postman, **somente** para reproduzir e depurar falha à mão, fora do repositório (`/mnt/NAS/qa/clinix/qa-ops/postman/`) | confirma um defeito rápido; nunca substitui nem conta como cobertura da suíte automatizada |
+| Reprodução manual | Postman, **somente** para reproduzir e depurar falha à mão, fora do repositório (`<local-qa-ops>/postman/`) | confirma um defeito rápido; nunca substitui nem conta como cobertura da suíte automatizada |
 
 Versões consultadas em 2026-11-23: Playwright 1.65.1, Node 26 LTS, Zod 4.6.7.
 TypeScript: usar **6.0.x**; a 7.0 está fora da faixa suportada por `typescript-eslint` (`<6.1.0`). "Mais novo" significa última versão estável e compatível.

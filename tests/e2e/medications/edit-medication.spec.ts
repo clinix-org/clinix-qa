@@ -12,8 +12,6 @@ async function persisted(api: ClinixApi, token: string, id: number) {
   return medicationSchema.parse(await response.json());
 }
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 test.describe(
   'Edição de medicamentos › acesso e formulário',
   { tag: ['@ui', '@regression', '@critical'], annotation: story },
@@ -79,22 +77,26 @@ test.describe(
       },
     );
 
-    test('deve manter "Salvar alterações" desabilitado quando o ADMIN ainda não mudou nenhum campo', async ({
-      signInAs,
-      medicationsPage: screen,
-      medications,
-    }) => {
-      const data = newMedication();
-      await medications.seed([data]);
-      await signInAs('admin');
-      await screen.openFiltered(data.medicationName);
+    test(
+      'deve manter "Salvar alterações" ativo e avisar "Nenhum dado foi alterado." sem gravar quando o ADMIN salva sem mudar nenhum campo',
+      { annotation: { type: 'rule', description: 'RNI06' } },
+      async ({ api, page, signInAs, medicationsPage: screen, medications }) => {
+        const data = newMedication();
+        const id = Number((await medications.seed([data]))[0]);
+        const before = await persisted(api, medications.adminToken, id);
+        await signInAs('admin');
+        await screen.openFiltered(data.medicationName);
+        await screen.editIconOf(data.medicationName).click();
 
-      await screen.editIconOf(data.medicationName).click();
+        // RNI06 (SCRUM-23, 2026-12-18): o botão fica ativo; quem responde é a API.
+        await expect(screen.saveChanges).toBeEnabled();
+        await screen.saveChanges.click();
 
-      // P1 do PO (refinamento de 2026-12-09): botão desabilitado até alguma informação mudar.
-      await expect(screen.editDialog).toBeVisible();
-      await expect(screen.saveChanges).toBeDisabled();
-    });
+        // O card não diz onde o aviso aparece; a tela o mostra num aviso da página.
+        await expect(page.getByText('Nenhum dado foi alterado.')).toBeVisible();
+        expect(await persisted(api, medications.adminToken, id), 'nada gravado').toEqual(before);
+      },
+    );
   },
 );
 
@@ -102,27 +104,29 @@ test.describe(
   'Edição de medicamentos › salvar',
   { tag: ['@ui', '@regression', '@critical'], annotation: story },
   () => {
-    test('deve exibir "Medicamento <nome> editado com sucesso." quando o ADMIN salva uma alteração válida', async ({
-      signInAs,
-      medicationsPage: screen,
-      medications,
-    }) => {
-      const data = newMedication();
-      await medications.seed([data]);
-      await signInAs('admin');
-      await screen.openFiltered(data.medicationName);
-      await screen.editIconOf(data.medicationName).click();
-      await screen.editManufacturer.fill(`${data.manufacturer} Novo`);
+    test(
+      'deve exibir "Medicamento <nome> (<apresentação>, <dosagem> <unidade>) atualizado com sucesso." quando o ADMIN salva uma alteração válida',
+      { annotation: { type: 'rule', description: 'RNI07' } },
+      async ({ signInAs, medicationsPage: screen, medications }) => {
+        const data = newMedication({
+          activeIngredient: [{ name: 'Dipirona QA', dosage: 500, unitMeasurement: 'mg' }],
+          presentationFormat: 'TABLET',
+        });
+        await medications.seed([data]);
+        await signInAs('admin');
+        await screen.openFiltered(data.medicationName);
+        await screen.editIconOf(data.medicationName).click();
+        await screen.editManufacturer.fill(`${data.manufacturer} Novo`);
 
-      await screen.saveChanges.click();
+        await screen.saveChanges.click();
 
-      // P5 do PO: "Medicamento (+ nome +) editado com sucesso." (o detalhe entre o nome e o
-      // verbo segue o padrão do cadastro e não é verificado).
-      await expect(screen.successMessage).toHaveText(
-        new RegExp(`^Medicamento ${escapeRegExp(data.medicationName)}.* editado com sucesso\\.$`),
-      );
-      await expect(screen.editDialog).toBeHidden();
-    });
+        // RNI07: nome, forma de apresentação, dosagem e unidade (ex.: "Dipirona (gotas, 600 UI)").
+        await expect(screen.successMessage).toHaveText(
+          `Medicamento ${data.medicationName} (comprimido, 500 mg) atualizado com sucesso.`,
+        );
+        await expect(screen.editDialog).toBeHidden();
+      },
+    );
 
     test('deve mostrar o nome novo na lista e gravá-lo quando o ADMIN renomeia o medicamento', async ({
       api,
@@ -227,5 +231,40 @@ test.describe(
         target.medicationName,
       );
     });
+  },
+);
+
+test.describe(
+  'Edição de medicamentos › dois administradores',
+  { tag: ['@ui', '@regression', '@critical'], annotation: story },
+  () => {
+    test(
+      'deve alertar "Este medicamento foi alterado por outra pessoa." no formulário e manter a gravação da outra pessoa quando o ADMIN salva a partir de dados desatualizados',
+      { annotation: { type: 'rule', description: 'RNI08' } },
+      async ({ api, signInAs, medicationsPage: screen, medications }) => {
+        const data = newMedication();
+        const id = Number((await medications.seed([data]))[0]);
+        await signInAs('admin');
+        await screen.openFiltered(data.medicationName);
+        await screen.editIconOf(data.medicationName).click();
+        // Outra pessoa salva primeiro, depois que este formulário abriu.
+        const { updatedAt } = await persisted(api, medications.adminToken, id);
+        const firstSave = { ...data, manufacturer: `${data.manufacturer} Primeiro` };
+        expect(
+          (await api.updateMedication(medications.adminToken, id, firstSave, updatedAt)).status(),
+        ).toBe(200);
+        await screen.editManufacturer.fill(`${data.manufacturer} Segundo`);
+
+        await screen.saveChanges.click();
+
+        await expect(screen.editError).toHaveText(
+          'Este medicamento foi alterado por outra pessoa. Recarregue a página e tente novamente.',
+        );
+        expect(
+          (await persisted(api, medications.adminToken, id)).manufacturer,
+          'a primeira gravação vale; a segunda não é salva',
+        ).toBe(firstSave.manufacturer);
+      },
+    );
   },
 );

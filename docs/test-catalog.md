@@ -5,10 +5,10 @@
 
 | Tipo | Casos | Smoke (PR) | Críticos |
 |---|---|---|---|
-| API | 136 | 11 | 60 |
-| Interface web (UI) | 68 | 8 | 25 |
+| API | 137 | 11 | 61 |
+| Interface web (UI) | 69 | 8 | 26 |
 | Desempenho (k6) | 0 | 0 | 0 |
-| **Total** | **204** | **19** | **85** |
+| **Total** | **206** | **19** | **87** |
 
 ## API
 
@@ -95,6 +95,7 @@
 | validações | deve recusar com 400 sem alterar quando a edição não informa a forma de apresentação |  | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | validações | deve recusar com 400 sem alterar quando a edição não informa o fabricante |  | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | validações | deve retornar 404 e "Medicamento não encontrado." quando o medicamento não existe |  | regressão |  | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
+| dois administradores | deve recusar com "Este medicamento foi alterado por outra pessoa." e manter a primeira gravação quando a segunda edição parte da mesma leitura | RNI08 | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | histórico de edições | deve registrar o ADMIN e a hora da edição no medicamento quando o ADMIN salva a edição |  | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | histórico de edições no banco | deve guardar no histórico a versão anterior completa, com todos os princípios ativos, quando o ADMIN edita o medicamento |  | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
 | histórico de edições no banco | deve manter o histórico vazio quando o ADMIN salva o medicamento sem mudar nenhum campo |  | regressão | sim | [update-medication.spec.ts](../tests/api/medications/update-medication.spec.ts) |
@@ -239,12 +240,13 @@
 | acesso e formulário | deve abrir "Editar medicamento" com os dados atuais quando o ADMIN clica no lápis do medicamento |  | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
 | acesso e formulário | deve mostrar só os campos editáveis, sem quantidade, status e caixas de seleção, quando o formulário de edição abre |  | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
 | acesso e formulário | não deve exibir o lápis de edição quando o USER abre a lista |  | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
-| acesso e formulário | deve manter "Salvar alterações" desabilitado quando o ADMIN ainda não mudou nenhum campo |  | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
-| salvar | deve exibir "Medicamento <nome> editado com sucesso." quando o ADMIN salva uma alteração válida |  | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
+| acesso e formulário | deve manter "Salvar alterações" ativo e avisar "Nenhum dado foi alterado." sem gravar quando o ADMIN salva sem mudar nenhum campo | RNI06 | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
+| salvar | deve exibir "Medicamento <nome> (<apresentação>, <dosagem> <unidade>) atualizado com sucesso." quando o ADMIN salva uma alteração válida | RNI07 | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
 | salvar | deve mostrar o nome novo na lista e gravá-lo quando o ADMIN renomeia o medicamento |  | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
 | validação e duplicidade | deve alertar e não salvar quando o ADMIN apaga o nome do medicamento |  | regressão |  | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
 | validação e duplicidade | deve alertar e não salvar quando o ADMIN troca a dosagem por zero |  | regressão |  | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
 | validação e duplicidade | deve avisar a duplicidade e não salvar quando a edição repete nome, dosagem e unidade de outro medicamento |  | regressão |  | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
+| dois administradores | deve alertar "Este medicamento foi alterado por outra pessoa." no formulário e manter a gravação da outra pessoa quando o ADMIN salva a partir de dados desatualizados | RNI08 | regressão | sim | [edit-medication.spec.ts](../tests/e2e/medications/edit-medication.spec.ts) |
 
 ### Gestão de usuários — SCRUM-14
 

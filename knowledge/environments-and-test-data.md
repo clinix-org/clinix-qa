@@ -15,6 +15,7 @@ Usar o Docker **do próprio projeto**. O QA não tem Compose nem container próp
 - Antes de executar: conferir que o `DB_URL` ativo é local; o responsável define `QA_LOCAL_DB_CONFIRMED=true`. O agente não altera essa variável.
 - Sequência: subir o backend e depois o frontend, que usa a rede criada por ele.
 - Registrar o SHA testado. `down -v` apaga dados: exige OK.
+- Desempenho (observado em 2026-12-20): o perfil `local` do backend liga `JPA_SHOW_SQL=true` e grava cada consulta no log. Para medir, recriar só o serviço `api` com `JPA_SHOW_SQL=false` por um arquivo de sobreposição do Compose fora dos repositórios (`docker compose -f docker-compose.yml -f <sobreposição> --profile local-db up -d --build api`), sem tocar no `.env.local`. Os containers não têm limite de CPU: o k6 disputa a mesma máquina.
 - CI: ambiente descartável a partir dos `Dockerfile` do projeto; detalhes a decidir com a pipeline.
 
 ## Environment files
@@ -49,8 +50,10 @@ Todo registro criado por ferramenta leva a origem no texto, porque o banco grava
 | Playwright | `[PW] …` | `qa.pw.…@clinix.com` |
 | Postman | `[PM] …` | `qa.pm.…@clinix.com` |
 | Roteiro exploratório | `[EXP] …` | `qa.exp.…@clinix.com` |
+| k6 (desempenho) | `[K6] …` | `qa.k6.…@clinix.com` |
 | Responsável, à mão | sem etiqueta | livre |
 
+- Constantes do k6 em `performance/lib/api.js` (`SOURCE_TAG`, `tagged`); sobra de `[K6]` sai com `npm run perf -- cleanup` (decisão do responsável em 2026-12-20).
 - Constantes do Playwright em `src/data/source-tag.ts` (`tagged`, `taggedEmail`); fábricas e testes usam só elas.
 - Cada ferramenta apaga a própria massa ao terminar e **nunca** apaga registro sem a sua etiqueta.
 - Sobra de `[PW]` no banco indica limpeza de fixture que falhou: investigar. Sobra sem etiqueta é do responsável: não apagar sem OK.

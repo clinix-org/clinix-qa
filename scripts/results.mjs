@@ -174,7 +174,7 @@ ${text(876, 42, `● ${verdict}`, `b ${gate.pass ? 'good' : 'bad'}`, 'end')}
 ${text(24, 108, 'Tipo', 'head', 'start')}${columns.map(([, label, x]) => text(x, 108, label, 'head')).join('')}${text(840, 108, 'Sucesso', 'head')}
 ${line(122)}
 ${rows.map((r, i) => text(24, 150 + i * 42, r.label, 'b ink', 'start') + cells(r, 150 + i * 42, '') + line(164 + i * 42)).join('\n')}
-${text(24, 234, 'Desempenho (k6)', 'b ink', 'start')}${columns.map(([, , x]) => text(x, 234, '–', 'mute')).join('')}${text(840, 234, 'Planejado', 'mute')}
+${text(24, 234, 'Desempenho (k6)', 'b ink', 'start')}${columns.map(([, , x]) => text(x, 234, '–', 'mute')).join('')}${text(876, 234, 'Smoke noturno', 'small mute', 'end')}
 ${line(248)}
 ${text(24, 276, 'Total', 'b ink', 'start')}${cells(sum, 276, 'b')}
 ${line(296)}

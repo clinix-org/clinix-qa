@@ -139,6 +139,9 @@ function scenariosFor(model, loadVus, profiles) {
  * @param {number} spec.loadVus usuários virtuais padrão do perfil load
  * @param {string[]} [spec.profiles] perfis aceitos pelo script
  */
+/** Metas de p95 do script em execução (endpoint → ms), usadas pelo resumo no alerta de regressão. */
+export const ENDPOINT_TARGETS = {};
+
 export function buildOptions({
   endpoints,
   model,
@@ -146,6 +149,7 @@ export function buildOptions({
   profiles = ['smoke', 'load', 'stress'],
 }) {
   const { scenarios, steps = [] } = scenariosFor(model, loadVus, profiles);
+  Object.assign(ENDPOINT_TARGETS, endpoints);
   const thresholds = {
     http_req_failed: [`rate<${MAX_ERROR_RATE}`],
     checks: [`rate>${MIN_CHECK_RATE}`],

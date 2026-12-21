@@ -10,7 +10,7 @@ paths:
 - Variável própria usa o prefixo `PERF_`, nunca `K6_`: o k6 lê `K6_VUS`, `K6_DURATION`, `K6_ITERATIONS` e outras como opção dele e atropela os cenários (visto em 2026-12-20). `scripts/test/perf.test.mjs` garante isso.
 - Modelo fechado (usuários com pausa de 1–3 s) para a jornada; modelo aberto (requisições por segundo) para o stress por endpoint.
 - Todo script tem `thresholds` (p95 e taxa de erro por endpoint, via `buildOptions`) e `checks` de status e de formato da resposta. Requisições de preparo usam a tag `name: setup` e ficam fora das metas.
-- Metas em `knowledge/performance-targets.md` e `performance/lib/targets.js`, sempre iguais; provisórias até a medição de referência.
+- Metas e alerta de regressão em `knowledge/performance-targets.md` e `performance/lib/targets.js`, sempre iguais. O alerta (`REGRESSION`) só avisa, nunca reprova; mudar limite exige OK do responsável.
 - Massa conhecida e sintética com a etiqueta `[K6]`, criada no `setup` e apagada no `teardown`. Sobra: `npm run perf -- cleanup`, que só apaga o que tem a etiqueta.
 - Endpoints reais: `POST /auth/login`, `GET /auth/me`, `GET /medications` (`search`, `pageNumber`, `pageSize`, `sortBy`, `sortOrder`), `/medications/options`, `/medications/{id}`, escrita ADMIN em `/medications` e `GET /users`.
 - Antes de medir no backend local: rodar na `develop` com `JPA_SHOW_SQL=false` (o perfil `local` grava cada SQL no log e distorce a latência).

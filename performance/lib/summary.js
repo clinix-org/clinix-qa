@@ -1,6 +1,7 @@
 // Resumo de fim de teste: tabela em Markdown na saída (pronta para colar em docs/test-runs/)
 // e o JSON completo em PERF_RESULTS_DIR, com perfil, SHAs e máquina repassados pelo scripts/perf.mjs.
-import { PROFILE } from './profiles.js';
+import { ENDPOINT_TARGETS, PROFILE } from './profiles.js';
+import { REGRESSION, TARGETS } from './targets.js';
 
 const ms = (v) => (typeof v === 'number' ? `${Math.round(v)} ms` : '—');
 const pct = (v) => (typeof v === 'number' ? `${(v * 100).toFixed(2)}%` : '—');
@@ -32,6 +33,40 @@ function rows(data) {
   return [...groups.values()].sort(
     (a, b) => Number(a.step ?? 0) - Number(b.step ?? 0) || a.endpoint.localeCompare(b.endpoint),
   );
+}
+
+/**
+ * Endpoints acima do limite de regressão. Vale só no load com REGRESSION.vus usuários ou mais;
+ * fora disso devolve null (não se aplica). Escrita não tem limite de regressão.
+ */
+function regressions(data) {
+  const vus = data.metrics.vus_max?.values.max ?? 0;
+  if (PROFILE !== 'load' || vus < REGRESSION.vus) return null;
+  const found = [];
+  for (const [endpoint, target] of Object.entries(ENDPOINT_TARGETS)) {
+    const limit =
+      target === TARGETS.login
+        ? REGRESSION.login
+        : target === TARGETS.read
+          ? REGRESSION.read
+          : null;
+    const p95 = data.metrics[`http_req_duration{name:${endpoint}}`]?.values['p(95)'];
+    if (limit !== null && typeof p95 === 'number' && p95 > limit) {
+      found.push({ endpoint, p95: Math.round(p95), limit });
+    }
+  }
+  return found;
+}
+
+function regressionLine(found) {
+  if (found === null) {
+    return `Alerta de regressão: não se aplica (só no load com ${REGRESSION.vus} usuários ou mais)`;
+  }
+  if (!found.length) {
+    return `Alerta de regressão: nenhum (login ≤ ${REGRESSION.login} ms, leitura ≤ ${REGRESSION.read} ms)`;
+  }
+  const list = found.map((r) => `${r.endpoint} ${r.p95} ms > ${r.limit} ms`).join('; ');
+  return `**ALERTA DE REGRESSÃO**: ${list}. Compare com a linha de base em docs/features/performance.md.`;
 }
 
 function markdown(script, data) {
@@ -73,6 +108,7 @@ function markdown(script, data) {
   lines.push(
     '',
     `Metas globais: erros ${verdict(data.metrics.http_req_failed)} | verificações ${verdict(data.metrics.checks)}`,
+    regressionLine(regressions(data)),
   );
   return lines.join('\n') + '\n';
 }
@@ -100,6 +136,7 @@ export function summaryFor(script) {
       qaSha: __ENV.PERF_QA_SHA || null,
       machine: __ENV.PERF_MACHINE || null,
       k6Image: __ENV.PERF_IMAGE || null,
+      regression: regressions(data),
     };
     return {
       stdout: markdown(script, data),

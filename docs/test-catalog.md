@@ -7,8 +7,8 @@
 |---|---|---|---|
 | API | 137 | 11 | 61 |
 | Interface web (UI) | 69 | 8 | 26 |
-| Desempenho (k6) | 0 | 0 | 0 |
-| **Total** | **206** | **19** | **87** |
+| Desempenho (k6) | 8 | 0 | 0 |
+| **Total** | **214** | **19** | **87** |
 
 ## API
 
@@ -317,4 +317,40 @@
 
 ## Desempenho (k6)
 
-Nenhum caso implementado.
+### Busca de medicamentos — SCRUM-33
+
+| Grupo | Caso | Regra | Suíte | Crítico | Código |
+|---|---|---|---|---|---|
+| Busca de medicamentos | deve manter o p95 da lista e da busca abaixo de 500 ms e os erros abaixo de 1% quando usuários consultam ao mesmo tempo |  | regressão |  | [search.js](../performance/medications/search.js) |
+| Busca de medicamentos | deve manter o p95 do detalhe abaixo de 500 ms quando usuários abrem medicamentos ao mesmo tempo |  | regressão |  | [search.js](../performance/medications/search.js) |
+
+### Escrita de medicamentos — SCRUM-21
+
+| Grupo | Caso | Regra | Suíte | Crítico | Código |
+|---|---|---|---|---|---|
+| Escrita de medicamentos | deve manter o p95 de cadastro, edição e exclusão abaixo de 800 ms quando administradores escrevem ao mesmo tempo |  | regressão |  | [write.js](../performance/medications/write.js) |
+
+### Jornada do colaborador — SCRUM-1
+
+| Grupo | Caso | Regra | Suíte | Crítico | Código |
+|---|---|---|---|---|---|
+| Jornada do colaborador | deve manter o p95 de cada passo da jornada dentro da meta quando colaboradores navegam ao mesmo tempo |  | regressão |  | [collaborator.js](../performance/journeys/collaborator.js) |
+
+### Lista de usuários — SCRUM-20
+
+| Grupo | Caso | Regra | Suíte | Crítico | Código |
+|---|---|---|---|---|---|
+| Lista de usuários | deve manter o p95 da lista e da busca de usuários abaixo de 500 ms quando administradores consultam ao mesmo tempo |  | regressão |  | [list.js](../performance/users/list.js) |
+
+### Login — SCRUM-1
+
+| Grupo | Caso | Regra | Suíte | Crítico | Código |
+|---|---|---|---|---|---|
+| Login | deve manter o p95 do login abaixo de 1 s e os erros abaixo de 1% quando usuários fazem login ao mesmo tempo |  | regressão |  | [login.js](../performance/auth/login.js) |
+
+### Volume de medicamentos — SCRUM-33
+
+| Grupo | Caso | Regra | Suíte | Crítico | Código |
+|---|---|---|---|---|---|
+| Volume de medicamentos | deve manter o p95 da busca abaixo de 500 ms quando o cadastro tem 10.000 medicamentos |  | regressão |  | [volume.js](../performance/medications/volume.js) |
+| Volume de medicamentos | deve manter o p95 da página de 100 itens abaixo de 500 ms quando o cadastro tem 10.000 medicamentos |  | regressão |  | [volume.js](../performance/medications/volume.js) |

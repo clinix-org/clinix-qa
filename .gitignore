@@ -13,3 +13,6 @@ playwright/.auth/
 specs/
 *.pdf
 .claude/settings.local.json
+
+# Resultados brutos do k6 (JSON); o resumo vai para docs/test-runs/
+performance/results/

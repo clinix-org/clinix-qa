@@ -47,6 +47,8 @@ O catálogo lê o cabeçalho de cada script em `performance/` (pastas `lib/` sã
 ```
 
 ## Qase (gestão de testes)
+- **Desempenho não é espelhado no Qase** (decisão do responsável em 2026-12-20): o resultado é número e tendência, não passou/falhou por caso. Casos no cabeçalho dos scripts (catálogo), plano e histórico em `docs/features/performance.md`, execuções em `docs/test-runs/AAAA-MM-DD-performance-<perfil>.md` com a tabela impressa pelo k6.
+- Em 2026-12-20 a API do Qase recusou a leitura de uma suíte com "Business plan subscription is required to use API" (403), e o contexto do projeto voltou vazio. Antes de sincronizar, testar uma leitura; se continuar recusada, avisar o responsável.
 - O repositório é a fonte; o Qase é um espelho para consulta e gestão. O histórico oficial continua em `docs/test-runs/`.
 - Limites do Free (docs oficiais, lidos em 2026-11-27): resultados de execução, **defeitos** e histórico de alterações ficam acessíveis por 30 dias; casos e suítes não expiram. 500 MB de armazenamento, 2 projetos, 2 execuções ativas, 5.000 resultados por mês via API, 150 requisições por minuto.
 - Sincronização (autorizada pelo responsável em 2026-11-27, sem pedir OK a cada lote): ao concluir testes de uma história e ao alterar um teste que falhava ou estava bloqueado, atualizar casos e execução, citando o bug do Jira no `comment` do resultado. Antes, comparar os títulos do catálogo com os casos do Qase e recriar o que faltar. Depois, exportar a cópia local. Exclusão continua exigindo OK. Defeito novo não é mais criado no Qase (seção "Jira").

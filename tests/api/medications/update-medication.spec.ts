@@ -10,6 +10,10 @@ const story = { type: 'story', description: 'SCRUM-23' };
 const DUPLICATE_MESSAGE = 'Medicamento já cadastrado.';
 // Resposta do PO à P1 (SCRUM-23, refinamento de 2026-12-09).
 const NO_CHANGE_MESSAGE = 'Nenhum dado foi alterado.';
+// RNI08 (SCRUM-23, 2026-12-18): a segunda edição feita a partir da mesma leitura não é salva.
+const STALE_MESSAGE =
+  'Este medicamento foi alterado por outra pessoa. Recarregue a página e tente novamente.';
+const STALE_STATUS = 400;
 const CLOCK_TOLERANCE_MS = 2_000;
 
 /** Releitura como ADMIN: a escrita só vale pelo estado persistido, não pelo status. */
@@ -392,6 +396,36 @@ test.describe(
         message: 'Medicamento não encontrado.',
       });
     });
+  },
+);
+
+test.describe(
+  'Edição de medicamentos › dois administradores',
+  { tag: ['@api', '@regression', '@critical'], annotation: story },
+  () => {
+    test(
+      'deve recusar com "Este medicamento foi alterado por outra pessoa." e manter a primeira gravação quando a segunda edição parte da mesma leitura',
+      { annotation: { type: 'rule', description: 'RNI08' } },
+      async ({ api, medications }) => {
+        const original = newMedication();
+        const id = Number((await medications.seed([original]))[0]);
+        // As duas pessoas abrem o mesmo medicamento: mesma leitura, mesma data de alteração.
+        const { updatedAt: sameRead } = await reread(api, medications.adminToken, id);
+        const first = { ...original, manufacturer: `${original.manufacturer} Primeiro` };
+        const second = { ...original, manufacturer: `${original.manufacturer} Segundo` };
+        expect(
+          (await api.updateMedication(medications.adminToken, id, first, sameRead)).status(),
+        ).toBe(200);
+
+        const response = await api.updateMedication(medications.adminToken, id, second, sameRead);
+
+        expect(response.status()).toBe(STALE_STATUS);
+        expect(apiErrorSchema.parse(await response.json()).message).toBe(STALE_MESSAGE);
+        expect((await reread(api, medications.adminToken, id)).manufacturer).toBe(
+          first.manufacturer,
+        );
+      },
+    );
   },
 );
 

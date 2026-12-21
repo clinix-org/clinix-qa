@@ -11,16 +11,17 @@
 | API e contrato | Playwright + Zod | regras, erros, autorização, formato da resposta |
 | UI ponta a ponta | Playwright (Chromium) | poucos fluxos críticos |
 | Exploratório e manual | charters; Postman só para reproduzir falha | UX, requisito vago, risco novo |
+| Desempenho | k6 (imagem Docker fixada) | p95 e erros por endpoint; capacidade local; regressão de latência |
 | Gates de qualidade | ESLint, Prettier, `tsc`, catálogo, checklists (`docs:check`), testes dos hooks e do gate, gitleaks (`npm run verify` e CI) | código e documentação de teste confiáveis |
 
-**Roadmap planejado (ainda não instalado)**: Fase 2B — contrato contra o OpenAPI do backend, carga com k6 (login e busca) e acessibilidade com axe nas telas principais; depois, Allure 3. ZAP baseline, Firefox e WebKit estão adiados como risco aceito (abaixo). Detalhes em `knowledge/architecture-and-stack.md`.
+**Roadmap planejado (ainda não instalado)**: Fase 2B — contrato contra o OpenAPI do backend e acessibilidade com axe nas telas principais; depois, Allure 3. ZAP baseline, Firefox e WebKit estão adiados como risco aceito (abaixo). Detalhes em `knowledge/architecture-and-stack.md`.
 
 **Riscos principais:** acesso indevido, sessão incorreta, perda ou alteração indevida de dados, quebra de contrato.
 **Ambientes:** H2 (rápido) e PostgreSQL 18 em Docker (decisão de liberar).
 **Entrada:** história e critérios disponíveis, ambiente saudável, massa sintética pronta.
 **Suspensão:** ambiente instável ou defeito que impede o fluxo principal.
 **Saída:** checklist executado, nenhum teste `@critical` falhando, nenhum defeito Alto aberto, riscos restantes declarados.
-**Casos:** `test-catalog.md` (gerado do código, por tipo) e `features/`. **Gestão:** Qase, espelho do repositório.
+**Casos:** `test-catalog.md` (gerado do código, por tipo) e `features/`. **Gestão:** Qase, espelho do repositório (desempenho fica só no repositório: `features/performance.md` e `test-runs/`).
 **Defeitos:** Bug no Jira, vinculado à história e ao épico, criado pelo agente após o OK do responsável (desde 2026-11-28; o Qase fica só com casos e execuções). **Histórico:** `test-runs/`. **Aprovação:** responsável pelo QA.
 
 ## Estratégia de trabalho

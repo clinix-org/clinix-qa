@@ -58,7 +58,7 @@ No `.env` criado, preencha:
 | Todos | `BASE_URL=http://localhost:8091 npm test` |
 | API (Playwright) | `npm run test:api` |
 | Interface web (Playwright) | `BASE_URL=http://localhost:8091 npm run test:e2e` |
-| Desempenho (k6) | Em breve |
+| Desempenho (k6, via Docker) | `npm run perf -- all` (smoke) ou `npm run perf -- <script> <perfil>`; ver `performance/README.md` |
 | Abrir o relatório | `npm run report` |
 
 ## Contribuir

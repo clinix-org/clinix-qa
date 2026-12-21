@@ -1,5 +1,5 @@
 # Edição de medicamentos — SCRUM-23
-Risco: Alto | Base: SCRUM-23 (RN01–RN03, RNI03–RNI05) e respostas do PO P1–P5 no refinamento do card (2026-12-09); RNI01, RNI02 e mensagens de tela dependem do frontend (PR clinix-frontend #12) | Oráculo: critérios da história, respostas do PO; contrato do PUT pela consulta (`GET /medications/{id}`) | Técnicas: partição, tabela de decisão (duplicidade × próprio medicamento), estados (perfil, edição sem alteração), error guessing (edição após edição, concorrência)
+Risco: Alto | Base: SCRUM-23 (RN01–RN03, RNI01–RNI08; RNI06–RNI08 acrescentadas pelo PO em 2026-12-18) e respostas do PO P1–P5 no refinamento do card (2026-12-09); RNI01, RNI02 e mensagens de tela dependem do frontend (PR clinix-frontend #12) | Oráculo: critérios da história, respostas do PO; contrato do PUT pela consulta (`GET /medications/{id}`) | Técnicas: partição, tabela de decisão (duplicidade × próprio medicamento), estados (perfil, edição sem alteração), error guessing (edição após edição, concorrência)
 Testado contra backend `feat/SCRUM-23` (PR clinix-backend #18): `bbf9fe1` (2026-12-07, H2), `edd936f` (2026-12-08, H2) e `87519b6` (2026-12-13, PostgreSQL 18 descartável). Base de comparação: `develop` `7522778`.
 
 ## Respostas do PO (refinamento do SCRUM-23, 2026-12-09)
@@ -9,6 +9,9 @@ Testado contra backend `feat/SCRUM-23` (PR clinix-backend #18): `bbf9fe1` (2026-
 | P2 | Onde consultar o histórico | Só o registro no banco nesta história; a tela de consulta será outra tarefa | RN02 verificada no PostgreSQL |
 | P3 | Princípios ativos no histórico | Opção A: lista completa antes e depois | Teste de banco compara a lista completa da versão anterior |
 | P4 | Dois administradores editando ao mesmo tempo | **Opção A: a última gravação vence** (contrária à sugestão do QA) | **Conflito com a PR** (ver "Achados"); teste aguarda decisão |
+| P4 (revisão) | Dois administradores | **RNI08 (2026-12-18): opção B.** A segunda edição feita a partir da mesma leitura é recusada com "Este medicamento foi alterado por outra pessoa. Recarregue a página e tente novamente." dentro do formulário | Testes de API e de tela (RNI08) |
+| P1 (revisão) | Salvar sem alterar | **RNI06 (2026-12-18): o botão fica ativo**; nada é gravado e a tela mostra "Nenhum dado foi alterado." (substitui a parte A da P1) | Teste de tela reescrito |
+| P5 (revisão) | Mensagem de sucesso | **RNI07 (2026-12-18):** "Medicamento <nome> (<apresentação>, <dosagem> <unidade>) atualizado com sucesso." (substitui "editado") | Teste de tela reescrito |
 | P5 | Textos das mensagens (parcial, "iremos rever") | Sucesso: "Medicamento (+ nome +) editado com sucesso."; duplicado: toast "Medicamento cadastrado. Verifique as informações abaixo."; obrigatório em branco: "Preencha este campo."; inválido: "Valor inválido." | Oráculo da tela (PR clinix-frontend #12); a API mantém "Medicamento já cadastrado." |
 
 ## Checklist
@@ -30,7 +33,7 @@ Testado contra backend `feat/SCRUM-23` (PR clinix-backend #18): `bbf9fe1` (2026-
 | [x] | Deve registrar o ADMIN e a hora da edição no medicamento quando o ADMIN salva a edição (RN02: quem e quando) | Partição | API | regression/noturno |
 | [x] | Deve guardar no histórico a versão anterior completa, com todos os princípios ativos, quando o ADMIN edita (RN02, P3) | Partição | API + banco | regression/noturno — precisa de PostgreSQL |
 | [x] | Deve manter o histórico vazio quando o ADMIN salva sem mudar nenhum campo (P1) | Transição de estados | API + banco | regression/noturno — precisa de PostgreSQL |
-| [ ] | P4: duas edições do mesmo medicamento a partir da mesma leitura — a segunda grava e vence | Transição de estados | API | **aguarda decisão** (conflito PO × PR) |
+| [x] | Deve recusar com "Este medicamento foi alterado por outra pessoa." e manter a primeira gravação quando a segunda edição parte da mesma leitura (RNI08) | Transição de estados | API | regression/noturno — falha na `develop` (200, a segunda grava) |
 
 `[x]` = passa na PR `87519b6` (PostgreSQL, 3 repetições). Os 4 testes da P1 e da RN02 (mensagem, `updatedBy`/`updatedAt`, histórico) falham na `develop`, que não tem a funcionalidade: o PR do clinix-qa deve ser mesclado depois da PR clinix-backend #18.
 Cliente: o `PUT` envia `?updatedAt=` com a data lida na consulta, como o frontend da PR #12; na `develop` o campo não existe e a requisição vai sem ele.
@@ -54,8 +57,9 @@ Cada edição grava em `medications_history` a **versão anterior completa** (co
 | [x] | Deve abrir "Editar medicamento" com os dados atuais quando o ADMIN clica no lápis do medicamento (RNI01, RNI02) | Partição | UI | regression/noturno |
 | [x] | Deve mostrar só os campos editáveis, sem quantidade, status e caixas de seleção (RNI03 e critério dos checkboxes) | Partição | UI | regression/noturno |
 | [x] | Não deve exibir o lápis de edição quando o USER abre a lista (RN01; a API recusa com 403) | Tabela de decisão | UI | regression/noturno |
-| [ ] | Deve manter "Salvar alterações" desabilitado enquanto nada mudou (P1-A) | Transição de estados | UI | regression/noturno — falha na PR: o botão fica habilitado e a tela mostra "Nenhum dado foi alterado." (P1-B) |
-| [ ] | Deve exibir "Medicamento <nome> editado com sucesso." ao salvar (P5) | Partição | UI | regression/noturno — falha na PR: "… atualizado com sucesso." |
+| [x] | Deve manter "Salvar alterações" ativo e avisar "Nenhum dado foi alterado." sem gravar quando nada mudou (RNI06) | Transição de estados | UI + API | regression/noturno |
+| [x] | Deve exibir "Medicamento <nome> (<apresentação>, <dosagem> <unidade>) atualizado com sucesso." ao salvar (RNI07) | Partição | UI | regression/noturno |
+| [x] | Deve alertar "Este medicamento foi alterado por outra pessoa." no formulário e manter a gravação da outra pessoa quando o ADMIN salva a partir de dados desatualizados (RNI08) | Transição de estados | UI + API | regression/noturno |
 | [x] | Deve mostrar o nome novo na lista e gravá-lo quando o ADMIN renomeia (RNI05) | Partição | UI + API | regression/noturno |
 | [x] | Deve alertar e não salvar quando o ADMIN apaga o nome (RNI04) | Partição | UI + API | regression/noturno |
 | [x] | Deve alertar e não salvar quando o ADMIN troca a dosagem por zero (RNI04; texto aguarda o PO) | Valor limite | UI + API | regression/noturno |
@@ -72,6 +76,20 @@ Achados na PR #12 (vão ao DEV na revisão dela, quando autorizada):
 - Acessibilidade: o lápis é uma `<img alt="Edit">` clicável, sem papel de botão nem foco pelo teclado, e com texto em inglês; o ícone "Visibility" não tem ação; as 3 colunas de ícones não têm cabeçalho.
 - A dosagem carrega no formulário com ponto (`500.5`), enquanto a lista e o cadastro usam vírgula (`500,5`); salvar sem mudar não altera o valor.
 
-Fora do escopo: carga (k6).
-Riscos restantes: decisão de P4; migração dos dados existentes; textos de P5 (duplicado e campo inválido) ainda serão revistos pelo PO.
-Veredito proposto: BLOQUEADO — 2026-12-13, backend `feat/SCRUM-23` `87519b6` e frontend `feat/SCRUM-23` `40ac8c3`; ver `../test-runs/2026-12-13-scrum-23-medication-edit-po-answers.md` e `../test-runs/2026-12-13-scrum-23-medication-edit-ui.md`.
+## Fora de escopo do SCRUM-23 (card, 2026-12-18) e como foi conferido
+O PO deixou estes itens para outra fase. Não são defeito desta história; o QA confere só que a edição não os quebra nem os oferece.
+| Item fora de escopo | Conferência nesta história |
+|---|---|
+| Tela de consulta do histórico de edições | Não testada pela tela; o registro no banco (RN02) é testado no PostgreSQL |
+| Checkboxes na tela de edição | Teste de tela: o formulário não mostra caixas de seleção |
+| Alterar ID, quantidade, status, data ou responsável do cadastro | Teste de API: o corpo da edição tenta alterá-los e nada muda; a tela não os mostra |
+| Movimentação de estoque (quantidade e status) | Mesmo teste acima; nenhuma tela de movimentação nesta história |
+| Cadastro, exclusão e outras operações | Fora; cadastro e lista entram só como regressão (SCRUM-21, SCRUM-25) |
+| "Definição do comportamento de concorrência" (P4-B pendente) | **Inconsistência no card:** a RNI08 já define a opção B. O QA seguiu a RNI08; pedir ao PO para tirar este item do "Fora de escopo" |
+| RN02 "quais campos mudaram, valores anteriores e novos" | Gravado como versão anterior completa (P3-A); os campos alterados saem da comparação entre versões. A consulta fica para a tarefa da tela do histórico |
+
+Pendentes do PO (opcionais, não travam): P5-B (texto do duplicado; a tela mostra "Medicamento já cadastrado.") e P5-C (dosagem inválida). Os testes conferem que nada é salvo, sem fixar o texto.
+Fora do escopo do QA: carga (k6).
+Riscos restantes: migração dos dados existentes; textos de P5 (duplicado e campo inválido) ainda serão revistos pelo PO.
+Execução de 2026-12-18 (backend `87519b6` em H2, frontend `develop` `849da4e`): 12 testes de tela e 14 de API passam 3 vezes; o teste de API da RNI08 falha na `develop` (segunda gravação aceita, 200). Os bloqueantes do backend (testes que não compilam e migração com dados existentes) continuam.
+Veredito anterior: BLOQUEADO — 2026-12-13, backend `feat/SCRUM-23` `87519b6` e frontend `feat/SCRUM-23` `40ac8c3`; ver `../test-runs/2026-12-13-scrum-23-medication-edit-po-answers.md` e `../test-runs/2026-12-13-scrum-23-medication-edit-ui.md`.

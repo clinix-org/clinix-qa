@@ -46,7 +46,7 @@ Jornada: 200 usuários (`PERF_VUS=200`, 50 contas USER), 1 min de subida + 5 min
 | Meta | — | 1000 | 500 | 500 | 500 | 500 | 500 | 500 | 800 | 800 | 800 | — |
 
 Estável: da 2ª à 5ª rodada, variação de até 4 ms. A 1ª é mais alta porque a JVM do backend acabara de subir (aquecimento do JIT): medir sempre depois de uma rodada de aquecimento.
-Proposta do QA, **a aprovar**: manter as metas atuais (folga de 7× no login e de 20× ou mais na leitura com 200 usuários) e acrescentar um alerta de regressão: p95 do login acima de 200 ms ou da leitura acima de 50 ms nessa carga, nesta máquina.
+Decisão do responsável em 2026-12-21: metas mantidas (folga de 7× no login e de 20× ou mais na leitura com 200 usuários) e **alerta de regressão** no `load` com 200 usuários ou mais: p95 do login acima de 200 ms ou da leitura acima de 50 ms, nesta máquina. O alerta não reprova; aparece no resumo do k6 e no JSON. Provado em 2026-12-21: "nenhum" com o login em 93 ms e disparado com o limite rebaixado para 50 ms (`PERF_ALERT_LOGIN_MS=50`).
 
 Fora do escopo: soak e spike (nenhum risco justifica hoje), Web Vitals (INP exige interação; Lighthouse ou Playwright depois), produção e qualquer ambiente compartilhado.
 Riscos restantes / dúvidas: as metas são do QA, não do produto; o número local não diz quanto a produção aguenta; a CI ainda não tem 5 execuções estáveis, então estouro lá é só alerta.

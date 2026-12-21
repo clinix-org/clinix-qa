@@ -28,6 +28,9 @@ export const PASSTHROUGH = [
   'PERF_MACHINE',
   'PERF_IMAGE',
   'PERF_RESULTS_DIR',
+  'PERF_ALERT_VUS',
+  'PERF_ALERT_LOGIN_MS',
+  'PERF_ALERT_READ_MS',
 ];
 
 /** Scripts de cenário em performance/ (sem lib/ e sem a limpeza), no formato "auth/login". */

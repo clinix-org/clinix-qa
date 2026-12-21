@@ -58,6 +58,8 @@ Provisórias, definidas pelo QA (não são SLO do produto). Estão em `lib/targe
 | Leitura | < 500 ms | < 1%  |
 | Escrita | < 800 ms | < 1%  |
 
+Alerta de regressão: no `load` com 200 usuários ou mais, o resumo avisa se o p95 do login passar de 200 ms ou o de uma leitura passar de 50 ms (a linha de base, nesta máquina, é ~105 ms e ≤ 12 ms). O alerta não reprova o teste. Em outra máquina, meça a sua linha de base e ajuste `PERF_ALERT_LOGIN_MS`, `PERF_ALERT_READ_MS` e `PERF_ALERT_VUS`.
+
 Cada endpoint tem a própria meta (`thresholds` com a tag `name`) e as respostas passam por `checks` de status e formato. Meta estourada encerra o k6 com o código 99.
 
 ## Resultado

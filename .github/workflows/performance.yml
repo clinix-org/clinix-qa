@@ -1,0 +1,96 @@
+# Desempenho (k6) contra a API descartável. Só alerta: não bloqueia nada até haver 5 medições
+# estáveis (knowledge/performance-targets.md). O runner é compartilhado: o número é tendência,
+# não capacidade de produção.
+name: Performance
+
+on:
+  schedule:
+    - cron: '0 7 * * *' # 04:00 em Brasília, depois da regressão; só dispara a partir da main
+  workflow_dispatch:
+    inputs:
+      script: { description: 'Script de performance/ (ex.: auth/login) ou all', default: all }
+      profile:
+        description: Perfil (all só aceita smoke; stress fica fora da CI)
+        type: choice
+        options: [smoke, load]
+        default: smoke
+      backend_ref: { description: Branch ou SHA do backend, default: develop }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: clinix-qa
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: clinix-qa
+          ref: "${{ github.event_name == 'schedule' && 'develop' || github.ref }}"
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: clinix-org/clinix-backend
+          ref: '${{ inputs.backend_ref || ''develop'' }}'
+          path: clinix-backend
+          persist-credentials: false
+      # O executor usa só módulos do Node: sem npm ci.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version-file: clinix-qa/.nvmrc }
+
+      - name: Gerar credenciais descartáveis
+        run: node scripts/ci-env.mjs postgres
+
+      - name: Subir backend com PostgreSQL
+        working-directory: clinix-backend
+        env: { COMPOSE_PROFILES: local-db }
+        run: docker compose --env-file .env.local up -d --build --wait --wait-timeout 300
+
+      - name: Aguardar o health check da API
+        run: |
+          for _ in $(seq 1 60); do
+            curl -sf http://localhost:8090/actuator/health > /dev/null && exit 0
+            sleep 2
+          done
+          echo "::error::A API não respondeu ao health check." && exit 1
+
+      # Meta estourada vira aviso, não falha do job (alerta até o gate ser aprovado).
+      - name: Executar k6
+        env:
+          SCRIPT: '${{ inputs.script || ''all'' }}'
+          PROFILE: '${{ inputs.profile || ''smoke'' }}'
+        run: |
+          set -o pipefail
+          npm run -s perf -- "$SCRIPT" "$PROFILE" | tee k6-summary.md \
+            || echo "::warning::k6: alguma meta de desempenho estourou ou o script falhou. Veja o resumo."
+
+      - name: Resumo
+        if: always()
+        run: |
+          {
+            echo "## Desempenho (k6)"
+            echo
+            grep -v '^time=' k6-summary.md || echo "Sem resumo."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Logs do backend
+        if: always()
+        run: docker logs --tail 80 clinix-saude-backend || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: k6-resultados
+          path: |
+            clinix-qa/performance/results
+            clinix-qa/k6-summary.md
+          retention-days: 7
+          if-no-files-found: ignore

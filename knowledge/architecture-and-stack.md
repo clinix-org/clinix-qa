@@ -9,7 +9,8 @@
 | Qualidade do código de teste | ESLint (`eslint-plugin-playwright`, `--max-warnings 0`), Prettier, `tsc` | regras do `.claude/rules/playwright-tests.md` aplicadas pela máquina |
 | Segurança | gitleaks no PR (`quality.yml`) e local (`npm run check:secrets`) | baixo custo, mesma imagem fixada por digest |
 | Travas do agente | hooks `PreToolUse` (`.claude/hooks/`) e `.githooks/pre-commit` | regras de Git e de arquivos protegidos garantidas por código |
-| CI | GitHub Actions: `quality.yml` (PR), `regression.yml` (push em `develop`, noturno e manual) | já está no GitHub, sem servidor |
+| CI | GitHub Actions: `quality.yml` (PR), `regression.yml` (push em `develop`, noturno e manual), `performance.yml` (k6 noturno e manual, só alerta) | já está no GitHub, sem servidor |
+| Desempenho | k6 2.4.0 em `performance/`, pela imagem Docker oficial fixada por digest (`npm run perf`) | metas por endpoint (`thresholds`), sem dependência no npm; mesma versão local e na CI. Não espelhado no Qase |
 | Relatório | HTML + JUnit + JSON do Playwright; cartão `results.svg` na branch `results` | equipe e CI |
 | Gestão de testes | Qase Free como espelho; repositório é a fonte | ver `test-documentation.md` |
 | Agentes de IA | Playwright Test Agents, quando útil | ver `playwright-agents.md` |
@@ -23,7 +24,6 @@ Nada abaixo existe no repositório. Cada item entra com pedido do responsável, 
 
 | Tema | Ferramenta planejada | Situação |
 |---|---|---|
-| Carga | k6 em `performance/` (hoje só `.gitkeep`) | Fase 2B (aprovada em 2026-12-13) |
 | Acessibilidade | `@axe-core/playwright` nas telas principais | Fase 2B (aprovada em 2026-12-13) |
 | Contrato | validar contra o OpenAPI do backend | Fase 2B (aprovada em 2026-12-13) |
 | Histórico de relatório | Allure 3 | não instalado |
@@ -45,10 +45,10 @@ clinix-qa/
 ├── src/                api/ fixtures/ pages/ data/ schemas/ config/
 ├── tests/              setup/ api/ e2e/
 ├── test-data/          massa sintética em JSON
-└── performance/        k6 (roadmap)
+└── performance/        k6: lib/ e um script por cenário
 ```
 Dependências em uma direção: `tests` → `fixtures` → `api`/`pages` → `config`. Sem camada criada "para o futuro".
 
 ## Scope
-Cobertura automatizada deste projeto: somente **Playwright** hoje, com k6 quando o roadmap for aprovado. REST Assured, Selenium e Cypress ficam em outro projeto: não criar, sugerir nem contar como cobertura. O Postman tem o uso restrito da tabela acima.
+Cobertura automatizada deste projeto: **Playwright** (API e UI) e **k6** (desempenho). REST Assured, Selenium e Cypress ficam em outro projeto: não criar, sugerir nem contar como cobertura. O Postman tem o uso restrito da tabela acima.
 O repositório contém somente testes, regras e documentação de testes.
